@@ -720,7 +720,7 @@ var SB="https://alxbcivaceijdrtxszgg.supabase.co/rest/v1/whoga_profiles",SBK="sb
 function sbh(x){var h={apikey:SBK,Authorization:"Bearer "+SBK,"content-type":"application/json"};if(x)for(var k in x)h[k]=x[k];return h}
 function remoteOn(){return/^https?:/.test(location.protocol)&&!!CUR}
 function remoteSave(){if(!remoteOn())return;clearTimeout(SYNC.t);var n=CUR;SYNC.t=setTimeout(function(){try{fetch(SB+"?on_conflict=name",{method:"POST",headers:sbh({Prefer:"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({name:n,data:S,upd:S.upd||Date.now()})}).then(function(r){SYNC.ok=r.ok}).catch(function(){SYNC.ok=false})}catch(e){}},700)}
-function pullRemote(n){if(!remoteOn())return;try{fetch(SB+"?name=eq."+encodeURIComponent(n)+"&select=data,upd",{cache:"no-store",headers:sbh()}).then(function(r){return r.json()}).then(function(l){SYNC.ok=true;if(CUR!==n)return;var r0=Array.isArray(l)&&l[0];if(!r0){remoteSave();return}var j=r0.data||{};j.upd=r0.upd;
+function pullRemote(n){if(!remoteOn())return;try{fetch(SB+"?name=eq."+encodeURIComponent(n)+"&select=data,upd",{cache:"no-store",headers:sbh()}).then(function(r){return r.json()}).then(function(l){SYNC.ok=true;if(CUR!==n)return;var r0=Array.isArray(l)&&l[0];if(!r0){if(!S.upd)S.upd=Date.now();remoteSave();return}var j=r0.data||{};j.upd=r0.upd;
  if((j.upd||0)>(S.upd||0)){var d=def();S=Object.assign(d,j);S.st=Object.assign(def().st,j.st||{});S.eq=Object.assign(def().eq,j.eq||{});S.daily=Object.assign(def().daily,j.daily||{});S.tour=Object.assign(def().tour,j.tour||{});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(MAIN.indexOf(scr)>=0)render()}
  else if((S.upd||0)>(j.upd||0))remoteSave()}).catch(function(){SYNC.ok=false})}catch(e){}}
 function pullAll(cb){if(!/^https?:/.test(location.protocol))return;try{fetch(SB+"?select=name,upd,cp:data->cp,level:data->level,games:data->st->games,wins:data->st->wins,rp:data->route->pts",{cache:"no-store",headers:sbh()}).then(function(r){return r.json()}).then(function(l){if(Array.isArray(l)){LB=l.map(function(x){return{n:x.name,cp:x.cp||0,level:x.level||1,games:x.games||0,wins:x.wins||0,rp:x.rp||0,upd:x.upd||0}});cb&&cb()}}).catch(function(){})}catch(e){}}
@@ -885,7 +885,7 @@ R.splash=function(){setTimeout(function(){if(scr==="splash")go(CUR?"home":"who",
 R.welcome=function(){var sl=[["Teste tes connaissances","10 questions, 4 réponses. Seuls les vrais fans survivent.","happy"],["Défie d'autres joueurs","Duels en face à face. Aucun achat ne donne d'avantage.","wow"],["Monte en tournoi","Gagne de l'XP, des Bogas et des récompenses exclusives.","happy"]];var i=P.i||0,x=sl[i];
  return'<div class="scr cen" style="min-height:100vh;justify-content:center;gap:20px"><div class="float">'+mascot({size:190,mood:x[2]})+'</div><h1 class="disp big">'+x[0]+'</h1><p class="mut" style="max-width:340px;font-size:15px">'+x[1]+'</p><div class="dots">'+sl.map(function(_,k){return'<i class="'+(k===i?"on":"")+'"></i>'}).join("")+'</div><div class="stack" style="width:100%;max-width:380px">'+(i<2?btn("Suivant",'data-a="slide" data-i="'+(i+1)+'"'):btn("Créer un compte",'data-a="go" data-s="signup"'))+btn("J'ai déjà un compte",'data-a="go" data-s="login"',"sec")+"</div></div>"};
 R.signup=function(){return top("Inscription")+'<div class="scr stack" style="max-width:520px;margin:0 auto"><label class="f">E-MAIL<input type="email" id="em" autocomplete="email" placeholder="toi@exemple.fr"></label><label class="f">MOT DE PASSE (8 caractères minimum)<input type="password" id="pw" autocomplete="new-password"></label><label class="f">DATE DE NAISSANCE<input type="date" id="bd"></label><label class="chk"><input type="checkbox" id="cg"><span>J\'accepte les conditions d\'utilisation et la politique de confidentialité.</span></label><div class="note" id="minor" style="display:none">Règle pour les mineurs à valider (consentement parental). Le prototype ne bloque pas.</div><div class="err" id="er"></div>'+btn("Continuer",'data-a="signup"')+"</div>"};
-R.who=function(){pullAll(function(){if(scr==="who")render()});var tiles=PROFS.map(function(n){var st=null;try{st=JSON.parse(localStorage.getItem(BASEKEY+"_"+n.toLowerCase()))}catch(e){}var rm=LB.filter(function(x){return x.n===n})[0];if(rm&&(!st||(rm.upd||0)>(st.upd||0)))st={pseudo:n,level:rm.level,cp:rm.cp};var sub=st&&st.pseudo?"Niv. "+st.level+" · "+st.cp+" trophées":"Nouveau joueur";var c=PCOL[n];return'<button class="pf" data-a="prof" data-n="'+n+'" style="--c1:'+c[0]+';--c2:'+c[1]+'"><span class="pfa">'+mascot({skin:PSK[n],size:64,mood:"happy"})+'</span><span class="pft"><b>'+n+'</b><small>'+sub+""+'</small></span><span class="pfg">▶</span></button>'}).join("");
+R.who=function(){if(!P._lb){P._lb=1;pullAll(function(){if(scr==="who")render()})}var tiles=PROFS.map(function(n){var st=null;try{st=JSON.parse(localStorage.getItem(BASEKEY+"_"+n.toLowerCase()))}catch(e){}var rm=LB.filter(function(x){return x.n===n})[0];if(rm&&(!st||(rm.upd||0)>(st.upd||0)))st={pseudo:n,level:rm.level,cp:rm.cp};var sub=st&&st.pseudo?"Niv. "+st.level+" · "+st.cp+" trophées":"Nouveau joueur";var c=PCOL[n];return'<button class="pf" data-a="prof" data-n="'+n+'" style="--c1:'+c[0]+';--c2:'+c[1]+'"><span class="pfa">'+mascot({skin:PSK[n],size:64,mood:"happy"})+'</span><span class="pft"><b>'+n+'</b><small>'+sub+""+'</small></span><span class="pfg">▶</span></button>'}).join("");
  return'<div id="w3w" class="w3q"></div><div class="scr who"><div class="logo" style="font-size:58px">WHO<b>GA</b></div><div class="whot">Qui joue ?</div><div class="pfl">'+tiles+'</div></div>'};
 R.login=function(){return top("Connexion")+'<div class="scr stack" style="max-width:520px;margin:0 auto"><label class="f">E-MAIL<input type="email" id="em"></label><label class="f">MOT DE PASSE<input type="password" id="pw"></label><div class="note">Prototype : aucune vérification serveur. Un compte local est créé à la volée.</div><div class="err" id="er"></div>'+btn("Se connecter",'data-a="login"')+"</div>"};
 R.profile=function(){var starters=["cream","dawn","mint"];
@@ -943,7 +943,7 @@ function heatUI(bam){if(!Z)return;var h=Math.min(Z.streak,5)/5,el=document.getEl
  var cb=document.getElementById("cb");if(cb){if(Z.streak>=2){cb.className="combo on"+(Z.streak>=3?" fire":"");cb.innerHTML=ic("flame")+"<b>"+(Z.streak>=3?"EN FEU":"SÉRIE")+"</b><em>×"+Z.streak+"</em>"}else{cb.className="combo";cb.innerHTML=""}}}
 function nextQ(){setTimeout(drawQ,0)}
 function w3q(f){try{if(window.W3D)f(window.W3D)}catch(e){}}
-function w3m(mood){w3q(function(W){W.mascot(me(mood,400,true))})}
+function w3m(mood){w3q(function(W){if(W.monkey)W.monkey({f:SKF[S.eq.skin]||SKF.cream,eq:{hat:S.eq.hat,face:S.eq.face,back:S.eq.back}});W.mascot(me(mood,400,true))})}
 function drawQ(){
  var root=document.getElementById("qroot");if(!root||!Z)return;
  var c=Z.qs[Z.i],q=c.q;if(Z.arena==null)Z.arena=arenaOf(S.cp).i;w3q(function(W){if(Z.i>0)W.next();else W.heatNow(0)});w3m("idle");Z.locked=false;Z.t0=Date.now();Z.end=Z.t0+Z.base*1000;Z.shown=-1;
@@ -1087,7 +1087,7 @@ function mount3d(){var W=window.W3D;if(!W)return;var h=null,m="home",a=arenaOf(S
  else if(scr==="rank"&&(P.tab||"arenes")==="arenes"){h=document.getElementById("w3h");if(P.pv!=null)a=P.pv}
  document.body.classList.toggle("w3on",false);
  if(!h){W.unmount();return}
- if(W.mount(h,a,m)){W.mascot(me(mood,400,true));if(scr==="result")W.cheer(!!P._cheer);h.classList.add("on");if(h.parentNode&&h.parentNode.classList)h.parentNode.classList.add("w3ok");document.body.classList.add("w3on")}}
+ if(W.mount(h,a,m)){if(W.monkey)W.monkey({f:SKF[S.eq.skin]||SKF.cream,eq:{hat:S.eq.hat,face:S.eq.face,back:S.eq.back}});W.mascot(me(mood,400,true));if(scr==="result")W.cheer(!!P._cheer);h.classList.add("on");if(h.parentNode&&h.parentNode.classList)h.parentNode.classList.add("w3ok");document.body.classList.add("w3on")}}
 window.addEventListener("w3d",function(){try{mount3d()}catch(e){}});
 /* ================= CAHIER DES CHARGES V1 : univers, grades, Grande Route, saisons =================
    Toutes les valeurs de WCFG sont des VALEURS DE TEST modifiables, pas des règles validées. */
@@ -1342,7 +1342,7 @@ document.addEventListener("click",function(e){
  case"adclose":ov.classList.remove("on");if(el.getAttribute("data-r")){S.bogas+=CFG.bogas.ad;save();toast("+"+CFG.bogas.ad+" Bogas");render()}break;
  case"sw":S[d("k")]=!S[d("k")];save();render();break;
  case"logout":stack=[];go("who",{},false);break;
- case"prof":{var pn=d("n");if(PROFS.indexOf(pn)<0)break;try{localStorage.setItem("whoga_cur",pn)}catch(e){}CUR=pn;KEY=BASEKEY+"_"+pn.toLowerCase();S=load();S.user=pn;S.pseudo=pn;if(!S.eq||!S.eq.skin||S.eq.skin==="cream"&&!S.st.games)S.eq.skin=PSK[pn];if(S.owned.indexOf(PSK[pn])<0)S.owned.push(PSK[pn]);if(pn==="Kylian"&&S.eq.skin==="night"&&!S.mkmig)S.eq.skin="cream";S.mkmig=1;S.tuto=false;save();stack=[];go("home",{},false);pullRemote(pn);break}
+ case"prof":{var pn=d("n");if(PROFS.indexOf(pn)<0)break;try{localStorage.setItem("whoga_cur",pn)}catch(e){}CUR=pn;KEY=BASEKEY+"_"+pn.toLowerCase();var had=false;try{had=!!localStorage.getItem(KEY)}catch(e){}S=load();S.user=pn;S.pseudo=pn;if(!S.eq||!S.eq.skin||S.eq.skin==="cream"&&!S.st.games)S.eq.skin=PSK[pn];if(S.owned.indexOf(PSK[pn])<0)S.owned.push(PSK[pn]);if(pn==="Kylian"&&S.eq.skin==="night"&&!S.mkmig)S.eq.skin="cream";S.mkmig=1;S.tuto=false;if(had)save();else S.upd=0;stack=[];go("home",{},false);pullRemote(pn);break}
  case"reset":if(!P.cf){P.cf=true;render()}else{S=def();S.user=CUR;S.pseudo=CUR;S.eq.skin=PSK[CUR]||"cream";save();stack=[];go("home",{},false)}break;
  case"addm":{var nm=val("nm");if(nm){S.customMangas.push(nm);save();toast("Manga ajouté");render()}break}
  case"qs":S.qstatus[d("id")]=d("v");save();render();break;
@@ -1359,6 +1359,7 @@ window.addEventListener("beforeunload",save);
 window.WG={get S(){return S},get Z(){return Z},get scr(){return scr},T:T,CFG:CFG,QS:QS,go:function(s,p){go(s,p)},pickQ:pickQ,buildQ:buildQ,startGame:startGame,save:save,ARENAS:ARENAS,ROAD:ROAD,CHEST:CHEST,arenaOf:arenaOf,routeAdd:routeAdd,mreact:mreact,frAct:frAct,frLoad:frLoad,FR:function(){return FR},WCFG:WCFG,giveChest:giveChest,openChest:openChest,P:function(){return P}};
 if("serviceWorker" in navigator){try{window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}}
 render();
+if(CUR)pullRemote(CUR);
 })();
 </script>
 </body>

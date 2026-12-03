@@ -1342,7 +1342,7 @@ document.addEventListener("click",function(e){
  case"adclose":ov.classList.remove("on");if(el.getAttribute("data-r")){S.bogas+=CFG.bogas.ad;save();toast("+"+CFG.bogas.ad+" Bogas");render()}break;
  case"sw":S[d("k")]=!S[d("k")];save();render();break;
  case"logout":stack=[];go("who",{},false);break;
- case"prof":{var pn=d("n");if(PROFS.indexOf(pn)<0)break;try{localStorage.setItem("whoga_cur",pn)}catch(e){}CUR=pn;KEY=BASEKEY+"_"+pn.toLowerCase();var had=false;try{had=!!localStorage.getItem(KEY)}catch(e){}S=load();S.user=pn;S.pseudo=pn;if(!S.eq||!S.eq.skin||S.eq.skin==="cream"&&!S.st.games)S.eq.skin=PSK[pn];if(S.owned.indexOf(PSK[pn])<0)S.owned.push(PSK[pn]);if(pn==="Kylian"&&S.eq.skin==="night"&&!S.mkmig)S.eq.skin="cream";S.mkmig=1;S.tuto=false;if(had)save();else S.upd=0;stack=[];go("home",{},false);pullRemote(pn);break}
+ case"prof":{var pn=d("n");if(PROFS.indexOf(pn)<0)break;try{localStorage.setItem("whoga_cur",pn)}catch(e){}CUR=pn;KEY=BASEKEY+"_"+pn.toLowerCase();var had=false;try{had=!!localStorage.getItem(KEY)}catch(e){}S=load();S.user=pn;S.pseudo=pn;if(!S.eq||!S.eq.skin||S.eq.skin==="cream"&&!S.st.games)S.eq.skin=PSK[pn];if(S.owned.indexOf(PSK[pn])<0)S.owned.push(PSK[pn]);if(pn==="Kylian"&&S.eq.skin==="night"&&!S.mkmig)S.eq.skin="cream";S.mkmig=1;S.tuto=false;if(had){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}else S.upd=0;stack=[];go("home",{},false);pullRemote(pn);break}
  case"reset":if(!P.cf){P.cf=true;render()}else{S=def();S.user=CUR;S.pseudo=CUR;S.eq.skin=PSK[CUR]||"cream";save();stack=[];go("home",{},false)}break;
  case"addm":{var nm=val("nm");if(nm){S.customMangas.push(nm);save();toast("Manga ajouté");render()}break}
  case"qs":S.qstatus[d("id")]=d("v");save();render();break;

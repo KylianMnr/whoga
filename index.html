@@ -1478,11 +1478,13 @@ function frLoad(cb,force){if(!remoteOn()){FR.ok=false;cb&&cb();return}var n=CUR;
   FR.fr=f.filter(function(x){return x.st==="ok"}).map(function(x){return x.a===n?x.b:x.a});
   FR.inR=f.filter(function(x){return x.st==="pending"&&x.b===n}).map(function(x){return x.a});
   FR.outR=f.filter(function(x){return x.st==="pending"&&x.a===n}).map(function(x){return x.b});
-  FR.toPlay=c.filter(function(x){return x.b===n&&x.sb==null});
-  FR.wait=c.filter(function(x){return x.a===n&&x.sb==null});
+  FR.toPlay=c.filter(function(x){return x.b===n&&x.sb==null&&x.sa!=null});
+  FR.wait=c.filter(function(x){return x.a===n&&x.sb==null&&x.sa!=null});c.filter(function(x){return x.a===n&&x.sa==null&&Date.now()-x.at>600000}).forEach(function(x){sbq("whoga_challenges?id=eq."+x.id,{m:"DELETE"}).catch(function(){})});
   FR.done=c.filter(function(x){return x.sa!=null&&x.sb!=null});
   FR.n=FR.inR.length+FR.toPlay.length;
   var sig=JSON.stringify([FR.fr,FR.inR,FR.outR,FR.toPlay.length,FR.wait.length,FR.done.length]);var ch=sig!==FR.sig||force;FR.sig=sig;if(ch&&cb)cb()}).catch(function(){FR.ok=false;cb&&cb()})}
+setInterval(function(){if(scr==="friends"&&remoteOn()&&!document.hidden)frLoad(function(){if(scr==="friends")render()})},12000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&scr==="friends"&&remoteOn())frLoad(function(){if(scr==="friends")render()},true)});
 function frPoll(){if(!remoteOn()||Date.now()-FRT<45000)return;FRT=Date.now();frLoad(function(){if(scr==="home"||scr==="pick"||scr==="me")render()})}
 function frSend(cfg,score){var o=cfg.role==="a"?{sa:score}:{sb:score};sbq("whoga_challenges?id=eq."+cfg.cid,{m:"PATCH",b:o,h:{Prefer:"return=minimal"}}).then(function(){FRT=0}).catch(function(){})}
 function frBuild(ids){return ids.map(function(id){var q=QS[id];if(!q)return null;var ch=q.t==="f"?["Vrai","Faux"]:shuffle([q.a].concat(q.x));return{q:q,ch:ch,ok:ch.indexOf(q.a)}}).filter(Boolean)}

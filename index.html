@@ -755,9 +755,15 @@ body.ing{--ink:#0f1736;--navy:#0f1736;--mut:#5a6b92;--card:linear-gradient(180de
 .socb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.socb .btn{font-size:15px;padding:12px 6px}
 
 body:not(.wall):not(.ing){background:var(--paper,#f7f2e6)}
-body:not(.wall):not(.ing)::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(247,242,230,.5),rgba(247,242,230,.5)),var(--mp,none) center top/cover no-repeat;opacity:1}
-@media(min-width:900px){body:not(.wall):not(.ing)::before{background-size:100% 100%,auto 100%;background-position:0 0,center top}}
+body:not(.wall):not(.ing)::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(247,242,230,.5),rgba(247,242,230,.5)) 0 0/100% 100% no-repeat,var(--mp,none) center top/contain no-repeat;opacity:1}
+@media(min-width:900px){body:not(.wall):not(.ing)::before{background-position:0 0,center top}}
 body:not(.wall):not(.ing) #app{position:relative;z-index:1}
+
+.rs .resar{height:150px}.rs .resm svg,.rs .resm img{max-height:128px;width:auto}
+.rs .stamp{font-size:clamp(38px,11vw,56px)}
+.rs{gap:8px!important}.rs .disp.h2{font-size:22px}.rs .panel.wide{padding:10px 14px}
+.rs .xpb.big{height:20px}.rs .stat{gap:8px}.rs .stat b{font-size:22px}.rs .stat>div{padding:8px 6px}
+.rs .stack{gap:8px}.rs .btn{padding-top:12px;padding-bottom:12px}
 </style>
 </head>
 <body>
@@ -1120,7 +1126,7 @@ R.result=function(){var r=P.res,title,mood;
  var cls=(r.mode==="duel"||r.mode==="friend")?(r.win===false?"lose":"win"):"win",pre=r.pre,preP=Math.min(100,pre.xp/CFG.xpNeed(pre.lv)*100),postP=Math.min(100,S.xp/need()*100);
  var ar=arenaOf(S.cp),arPre=arenaOf(pre.cp),nxA=ARENAS[ar.i+1];
  P._mood=mood;P._cheer=r.mode==="duel"?!!r.win:r.ok>=7||!!r.tid;
- var h='<div class="scr cen" style="padding-top:calc(14px + var(--sat));max-width:720px;margin:0 auto"><div class="arena resar" style="--a1:'+ar.c1+';--a2:'+ar.c2+'"><div class="w3h" id="w3h"></div>'+arenaScene()+'<div class="pose"><div class="resm '+(r.ok>=7?"float":"")+'">'+me(mood,150)+'</div></div></div><div class="stamp '+cls+'">'+title+'</div><div class="disp h2">'+r.ok+" / "+r.n+' · <span data-cu="'+r.score+'">'+r.score+'</span> pts</div>';
+ var h='<div class="scr cen rs" style="padding-top:calc(8px + var(--sat));max-width:720px;margin:0 auto"><div class="arena resar" style="--a1:'+ar.c1+';--a2:'+ar.c2+'"><div class="w3h" id="w3h"></div>'+arenaScene()+'<div class="pose"><div class="resm '+(r.ok>=7?"float":"")+'">'+me(mood,150)+'</div></div></div><div class="stamp '+cls+'">'+title+'</div><div class="disp h2">'+r.ok+" / "+r.n+' · <span data-cu="'+r.score+'">'+r.score+'</span> pts</div>';
  if(r.opp)h+='<div class="mut">'+(r.opp.score==null?"Défi envoyé à "+esc(r.opp.name)+" : il jouera les mêmes questions":"Face à "+esc(r.opp.name)+" : "+r.opp.score+" pts")+"</div>";if(r.route!=null)h+='<div class="mut" style="margin-top:4px">La Grande Route : '+(r.route>0?"+"+r.route+" pts pour la communauté":"plafond du jour atteint (tu peux continuer à jouer)")+"</div>";
  if(r.tpos)h+='<div class="panel wide">Qualification : '+r.tpos+"e sur "+r.tn+' (participants simulés)</div>';
  h+='<div class="panel wide"><div class="row sp"><b class="disp h2"><span id="rlv">Niveau '+pre.lv+'</span></b><b class="disp h2">+<span data-cu="'+r.xp+'">'+r.xp+'</span> XP</b></div><div class="xpb big"><i id="rxp" style="width:'+preP+'%" data-to="'+(r.lvl?100:postP)+'" data-post="'+postP+'" '+(r.lvl?'data-up="1"':"")+'></i></div></div>';
@@ -1128,8 +1134,8 @@ R.result=function(){var r=P.res,title,mood;
   h+='<div class="panel wide"><div class="row sp"><span class="row">'+ic("cupf")+'<b class="disp trg '+(r.cp>0?"win":"lose")+'">'+(r.cp>0?"+":r.cp<0?"-":"")+'<span data-cu="'+Math.abs(r.cp)+'">'+Math.abs(r.cp)+'</span></b>'+(r.cpFloor?'<small class="mut" style="margin-left:6px">rien à perdre à 0</small>':"")+'</span><span class="mut">'+esc(ar.n)+'</span></div><div class="xpb big"><i id="rtr" style="width:'+tPre+'%" data-to="'+(r.arUp?100:tPost)+'" data-post="'+tPost+'" '+(r.arUp?'data-up="1"':"")+'></i></div><div class="mut" style="margin-top:6px">Trophées : '+S.cp+(nxA?" / "+nxA.min:"")+"</div></div>"}
  h+='<div class="stat">'+(r.mode==="friend"?"":'<div><b>+<span data-cu="'+r.bogas+'">'+r.bogas+'</span></b><span>Bogas</span></div>')+'<div><b>x'+r.best+"</b><span>Meilleur combo</span></div></div>";
  if(r.chest)h+='<div class="panel wide chestgain"><div class="chdrop">'+chestSvg(r.chest.t,72)+'</div><div><b class="disp h2">'+CHEST[r.chest.t].n+' gagné !</b><div class="mut">'+(r.chest.ok?"Ajouté à tes coffres sur l'accueil.":"Tes 4 slots sont pleins : ouvre un coffre pour en gagner un autre.")+"</div></div></div>";
- h+='<div style="width:100%;text-align:left">'+sh("Correction")+'<div class="panel">'+r.review.map(function(x){var q=x.q;return'<div class="rev"><span class="'+(x.ok?"a":"w")+'">'+(x.ok?"✔":"✘")+"</span> "+esc(q.t==="w"?"Qui suis-je ? "+q.c.join(" / "):q.q)+'<br><span class="a">'+esc(q.a)+"</span>"+(q.e?"<small>"+esc(q.e)+"</small>":"")+"</div>"}).join("")+"</div></div>";
- h+='<div class="stack" style="width:100%">'+(r.tid?btn("Retour aux tournois",'data-a="go" data-s="tour"'):r.mode==="friend"?btn("Retour aux amis",'data-a="go" data-s="friends"'):btn("Rejouer",'data-a="again" data-m="'+r.mode+'" data-id="'+r.manga+'"'))+btn("Accueil",'data-a="go" data-s="home"',"sec")+"</div></div>";return h};
+ h+='<div class="stack" style="width:100%">'+(r.tid?btn("Retour aux tournois",'data-a="go" data-s="tour"'):r.mode==="friend"?btn("Retour aux amis",'data-a="go" data-s="friends"'):btn("Rejouer",'data-a="again" data-m="'+r.mode+'" data-id="'+r.manga+'"'))+btn("Accueil",'data-a="go" data-s="home"',"sec")+"</div>"; h+='<div style="width:100%;text-align:left">'+sh("Correction")+'<div class="panel">'+r.review.map(function(x){var q=x.q;return'<div class="rev"><span class="'+(x.ok?"a":"w")+'">'+(x.ok?"✔":"✘")+"</span> "+esc(q.t==="w"?"Qui suis-je ? "+q.c.join(" / "):q.q)+'<br><span class="a">'+esc(q.a)+"</span>"+(q.e?"<small>"+esc(q.e)+"</small>":"")+"</div>"}).join("")+"</div></div>";
+ h+="</div>";return h};
 function animRes(){var r=P.res;if(!r)return;
  document.querySelectorAll("[data-cu]").forEach(function(e){tween(e,+e.getAttribute("data-cu"),1000)});
  ["rxp","rtr"].forEach(function(id){var b=document.getElementById(id);if(!b)return;var to=+b.getAttribute("data-to"),post=+b.getAttribute("data-post"),up=b.hasAttribute("data-up");

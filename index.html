@@ -622,17 +622,47 @@ nav button{position:relative}
 .anext .an2{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .anext .xpb{height:12px;display:block}
 .anext small{font-size:12px;font-weight:800;color:#ffe9a8}
-.hs{margin-top:10px}.hs .slot{min-height:112px;padding:6px 3px}.hs .slot .plus{margin:2px 0}.skr .item{width:80px!important}.skr .pv{height:70px}
+.hs{margin-top:10px}.hs .slot>div:first-child>svg{width:40px;height:40px}.hs .slot{min-height:112px;padding:6px 3px}.hs .slot .plus{margin:2px 0}.skr .item{width:80px!important}.skr .pv{height:70px}
 .skh{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.skt{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .pfh{display:flex;align-items:center;gap:12px;padding:8px 12px;margin-top:6px}.pfm{flex:none;width:64px;height:64px;display:grid;place-items:center;overflow:hidden}.pfn{display:flex;flex-direction:column;gap:6px;min-width:0}.pfn b{font-size:22px}
 .gdb{display:block;width:100%;text-align:left;margin-top:10px;padding:10px 14px}.gch{font-size:16px;color:var(--navy);opacity:.7}
 .skr{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}.skr .item{flex:none;width:92px;padding:6px 4px}
-.ar2r.full::before{background:linear-gradient(#ff7a5c,#e8442e)}
-.ar2n.reach::after{content:"";position:absolute;left:35.5px;width:5px;top:50%;height:calc(100% + 20px);background:linear-gradient(#ff7a5c,#e8442e);z-index:0}
-.ar2n:last-child.reach::after{height:calc(50% + 10px + 18px)}
-.ar2n .tp,.ar2n .ar2c{position:relative;z-index:1}
-.ar2n.here{min-height:36px}.ar2n.here .tp{background:var(--shu);color:#fff;font-size:15px;box-shadow:0 0 0 3px #fff,0 0 14px #ff7a5c}
-.ar2n:not(.reach) .tp{background:#4a5a8f}
+
+/* V6 : proportions Clash Royale */
+.hm2 .arena{height:330px}
+.sbl,.sbr{position:absolute;top:64px;z-index:5;display:flex;flex-direction:column;gap:10px}.sbl{left:8px}.sbr{right:8px}
+.sbtn{background:none!important;border:0!important;box-shadow:none!important;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;width:60px}
+.sbtn .sk{position:relative;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83d 45%,#e08a00);border:3px solid var(--navy);box-shadow:0 4px 0 rgba(15,23,54,.55);font-family:"Noto Serif JP","Yu Mincho",serif;font-weight:900;font-size:24px;color:var(--navy)}
+.sbtn small{font-family:'Lilita One';font-size:12px;line-height:1;white-space:nowrap}
+.sbtn .nb,.abs .nb{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#e8442e;border:2px solid var(--navy);color:#fff;font:12px 'Lilita One';font-style:normal;display:grid;place-items:center;padding:0 4px}
+.abar{display:grid;grid-template-columns:1fr 2.3fr 1fr;gap:8px;margin-top:12px;align-items:stretch}
+.abs{position:relative;border-radius:18px;border:3px solid var(--navy);background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:0 5px 0 rgba(15,23,54,.55),inset 0 2px 0 rgba(255,255,255,.35);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 2px;min-height:94px}
+.abs .k{font-family:"Noto Serif JP","Yu Mincho",serif;font-weight:900;font-size:32px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.abs b{font-size:15px}
+.abig{border-radius:20px;border:3px solid var(--navy);background:linear-gradient(180deg,#ffe066 0,#ffc226 50%,#f29a00 100%);box-shadow:0 6px 0 rgba(15,23,54,.6),inset 0 3px 0 rgba(255,255,255,.6);color:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 6px}
+.abig b{font-size:24px;line-height:1;color:#fff;text-shadow:-2px 0 var(--navy),2px 0 var(--navy),0 -2px var(--navy),0 3px var(--navy)}
+.abig small{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:900;background:rgba(15,23,54,.18);border-radius:99px;padding:2px 10px}
+.abig:active,.abs:active,.sbtn:active{transform:translateY(3px)}
+.trd{position:relative}
+.rail{position:absolute;left:8px;top:0;bottom:0;width:12px;border-radius:6px;background:rgba(8,18,56,.6);border:2px solid rgba(255,255,255,.12)}
+.rf{position:absolute;left:0;right:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#9adcff,#3d9bff 60%,#2a78e0)}
+.ar2{margin:0}
+.ar2n{margin:12px 0;padding-left:28px}
+.ar2n .tp{width:54px;height:auto;background:none!important;border:0;box-shadow:none;justify-content:flex-start;padding-left:4px;font-size:16px;color:#fff!important;text-shadow:-1.5px 0 var(--navy),1.5px 0 var(--navy),0 -1.5px var(--navy),0 2px var(--navy)}
+.ar2c{min-height:64px;border-radius:14px;background:linear-gradient(#fff,#e7eefb)}
+.ar2n.ready .ar2c{background:linear-gradient(#f3fff6,#d3f5dd)}
+.ar2c .ok{color:#2bb55c;font-size:20px}
+.ar2pin{position:relative;height:0;z-index:4}
+.ar2pin span{position:absolute;left:2px;top:-17px;display:flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 6px;border-radius:10px;background:linear-gradient(#fff,#d7e2f3);border:3px solid var(--navy);color:var(--navy);font:16px 'Lilita One';box-shadow:0 3px 0 rgba(15,23,54,.45)}
+.ar2pin span .ic{width:18px;height:18px}
+.ar2p{margin:18px 0 0 30px;border-width:3px;border-radius:20px}
+.ar2l{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font:15px 'Lilita One'}.ar2l .ic{width:40px;height:40px}
+.ar2h{margin:10px 0 0 30px;text-align:center}.ar2h b{font-size:28px}
+.ar2x{margin-top:6px}
+.ar2ban{flex:1;display:flex;justify-content:space-between;align-items:center;padding:8px 18px;border-radius:14px;background:linear-gradient(#3e8ef2,#1f5fc8);border:3px solid var(--navy);color:#fff;font:18px 'Lilita One';box-shadow:0 4px 0 rgba(15,23,54,.45)}
+.ar2ban span{display:flex;align-items:center;gap:6px}.ar2ban .ic{width:22px;height:22px}
+.ar2.lock .ar2ban{background:linear-gradient(#5b6a94,#3c4a74)}
+.ar2.cur .ar2ban{background:linear-gradient(#ffe066,#f29a00);color:var(--navy)}
 </style>
 </head>
 <body>
@@ -873,14 +903,18 @@ function modeCards(){var tn=WCFG.tours[0];
  card('data-a="go" data-s="tour"',["#d9a93a","#a8791a"],"祭","Tournois",tn?esc(tn.n)+" · "+tn.p+" participants · "+tn.st:"Aucun tournoi planifié pour l'instant.",tn?"Ouvert":"Bientôt")+
  card('data-a="go" data-s="solo"',["#3a63b8","#243f85"],"個","Solo","Entraîne-toi, gagne de l'XP et des Bogas.","XP · "+ic("boga")+" Bogas")+
  card('data-a="tabnav" data-s="friends"',["#2f9a66","#1c6d47"],"友","Duel amical","Défie un ami sur les mêmes questions. XP seulement.",FR.n?FR.n+" à traiter":"Amis")+'</div>'}
-R.home=function(){frPoll();resetDaily();var ar=arenaOf(S.cp),nx=ARENAS[ar.i+1],d=S.daily;
- return hud()+'<div class="scr">'+
+R.home=function(){frPoll();resetDaily();var ar=arenaOf(S.cp),nx=ARENAS[ar.i+1],d=S.daily,rd=d.games>=2&&!d.claimed,tn=WCFG.tours[0];
+ function sb(a,k,l,n){return'<button class="sbtn" '+a+'><span class="sk">'+k+(n?'<b class="nb">'+n+"</b>":"")+'</span><small class="outl">'+l+"</small></button>"}
+ return hud()+'<div class="scr hm2">'+
  '<div class="arena" style="--a1:'+ar.c1+';--a2:'+ar.c2+'"><div class="w3h" id="w3h"></div>'+arenaScene()+'<div class="atitle"><small>ARÈNE '+(ar.i+1)+'</small><b class="disp outl">'+esc(ar.n)+'</b></div><div class="pose"><div class="float">'+me("happy",150)+'</div></div>'+
+ '<div class="sbl">'+sb('data-a="go" data-s="friends"',"友","Duel ami",FR.n||"")+sb('data-a="go" data-s="coll"',"道","Route","")+'</div>'+
+ '<div class="sbr">'+sb(rd?'data-a="claimd"':'data-a="dailyi"',"日",d.claimed?"Défi fait":"Défi "+Math.min(2,d.games)+"/2",rd?"!":"")+sb('data-a="go" data-s="season1"',"季","Saison","")+'</div>'+
  '<button class="anext" data-a="tabnav" data-s="rank"><span class="an1">'+ic("cupf")+'<b>'+S.cp+'</b></span><span class="an2"><span class="xpb"><i style="width:'+arPct(S.cp,ar)+'%"></i></span><small>'+(nx?"Prochaine arène à "+nx.min+" : "+esc(nx.n):"Arène maximale atteinte")+'</small></span></button></div>'+
  '<div class="slots hs">'+S.chests.map(slotHtml).join("")+"</div>"+
- '<div style="margin-top:12px">'+modeCards()+"</div>"+
-  sh("Défi du jour")+'<div class="panel"><div class="row sp"><div>Termine 2 quiz aujourd\'hui<div class="mut">'+Math.min(2,d.games)+"/2 · récompense : "+ic("boga")+" 15</div></div>"+(d.claimed?'<span class="tag">Récupéré</span>':'<button class="btn sm gold" data-a="claimd" '+(d.games>=2?"":"disabled")+"><span>Récupérer</span></button>")+"</div></div>"+
- sh("La Grande Route")+R._coll(true)+'<div class="grid" style="margin-top:10px"><button class="mode" data-a="go" data-s="season1"><b>Saison 1</b><span class="mut">Le réveil de la Grande Route</span></button><button class="mode" data-a="go" data-s="origin"><b>La mascotte</b><span class="mut">Son histoire</span></button></div>'+"</div>"};
+ '<div class="abar"><button class="abs" data-a="go" data-s="solo" style="--c1:#3a63b8;--c2:#243f85"><span class="k">個</span><b class="outl">Solo</b></button>'+
+ '<button class="abig" data-a="rankplay"><b class="disp">Jouer en classé</b><small>'+ic("cupf")+" Gagne des trophées</small></button>"+
+ '<button class="abs" data-a="go" data-s="tour" style="--c1:#d9a93a;--c2:#a8791a"><span class="k">祭</span><b class="outl">Tournois</b>'+(tn?'<i class="nb">!</i>':"")+"</button></div>"+
+ "</div>"};
 R._coll=function(mini){var base=31240,goal=50000,cur=base+S.contrib;var pct=Math.min(100,cur/goal*100);
  return'<button class="panel" data-a="go" data-s="coll"><div class="row sp"><b>Étape 1 : le Mont des Quiz</b><span class="tag">'+cur.toLocaleString("fr-FR")+" / "+goal.toLocaleString("fr-FR")+'</span></div><div class="xpb" style="height:10px;margin-top:10px"><i style="width:'+pct+'%"></i></div>'+(mini?'<div class="mut" style="margin-top:8px">Ta contribution : '+S.contrib+" bonnes réponses</div>":"")+"</button>"};
 function resetDaily(){if(S.daily.day!==today())S.daily={day:today(),games:0,claimed:false}}
@@ -1021,7 +1055,7 @@ function arenasHtml(){var cur=arenaOf(S.cp),pv=P.pv==null?cur.i:P.pv,a=ARENAS[pv
  return h+"</div>"}
 R.rank=function(){var tab=P.tab||"arenes";if(tab==="road")tab="arenes";
  var tabs='<div class="row" style="margin-bottom:12px">'+[["arenes","Parcours"],["season","Classement"]].map(function(x){return'<button class="chip '+(tab===x[0]?"on":"")+'" data-a="tab" data-t="'+x[0]+'">'+x[1]+"</button>"}).join("")+"</div>";
- if(tab==="arenes"){if(!P._sc){P._sc=1;setTimeout(function(){var e=document.querySelector(".ar2n.here")||document.querySelector(".ar2.cur");if(e&&e.scrollIntoView&&scr==="rank")e.scrollIntoView({block:"center"})},120)}return hud()+'<div class="scr">'+tabs+arenasHtml()+"</div>"}
+ if(tab==="arenes"){if(!P._sc){P._sc=1;setTimeout(function(){railFill();var e=document.querySelector(".ar2pin")||document.querySelector(".ar2.cur");if(e&&e.scrollIntoView&&scr==="rank")e.scrollIntoView({block:"center"})},120)}return hud()+'<div class="scr">'+tabs+arenasHtml()+"</div>"}
  if(tab==="road")return hud()+'<div class="scr">'+sh("Route des trophées")+tabs+roadHtml()+"</div>";
  if(!P._lb){P._lb=1;pullAll(function(){if(scr==="rank")render()})}
  var real=LB.slice().sort(function(a,b){return b.cp-a.cp}),rh="";
@@ -1149,17 +1183,18 @@ R.tour=function(){var tn=WCFG.tours,h='';
  '<div class="note" style="margin-top:12px">Format, nombre de participants, égalités, abandons, anti-triche et récompenses restent à décider (voir la Coupe).</div>';
  return top("Tournois")+'<div class="scr stack">'+h+'</div>'};
 /* ---- Arènes : progression lisible, boutons d'état ---- */
-function arenasHtml(){var cur=arenaOf(S.cp),h='<div class="trd">';
+function arenasHtml(){var cur=arenaOf(S.cp),h='<div class="trd"><div class="rail"><i class="rf"></i></div>';
  for(var i=ARENAS.length-1;i>=0;i--){var x=ARENAS[i],nx=ARENAS[i+1],st=i<cur.i?"done":i===cur.i?"cur":"lock",left=Math.max(0,x.min-S.cp);
-  h+='<section class="ar2 '+st+'" style="--a1:'+x.c1+';--a2:'+x.c2+'"><div class="ar2p">'+(window.ARIMG&&ARIMG[i]?'<img src="'+ARIMG[i]+'" alt="">':"")+'<div class="ar2t"><small>ARÈNE '+(i+1)+'</small><b class="disp outl">'+esc(x.n)+'</b></div><div class="ar2b">'+(st==="lock"?'<i class="ic">'+IC.lock+"</i>"+ic("cupf")+x.min+"<em>encore "+left+"</em>":st==="cur"?'<span>TON ARÈNE</span>':"<span>TERMINÉE</span>")+"</div>"+(st==="cur"?'<div class="ar2m">'+me("happy",74)+"</div>":"")+"</div>";
-  var nodes=ROAD.filter(function(n){return n.t>=x.min&&(!nx||n.t<nx.min)}).sort(function(a,b){return b.t-a.t}),placed=false,mk='<div class="ar2n here reach"><div class="tp">'+ic("cupf")+S.cp+'</div></div>';
-  h+='<div class="ar2r '+(st==="done"?"full":"")+'">';
-  nodes.forEach(function(n){if(st==="cur"&&!placed&&S.cp>=n.t){placed=true;h+=mk}
+  var nodes=ROAD.filter(function(n){return n.t>=x.min&&(!nx||n.t<nx.min)}).sort(function(a,b){return b.t-a.t}),placed=false,pin='<div class="ar2pin"><span>'+ic("cupf")+S.cp+"</span></div>";
+  h+='<section class="ar2 '+st+'">';
+  nodes.forEach(function(n){if(st==="cur"&&!placed&&S.cp>=n.t){placed=true;h+=pin}
    var done=S.road[n.t],ready=!done&&S.cp>=n.t,v=rewardView(n);
-   h+='<div class="ar2n '+(done?"done":ready?"ready":"")+(S.cp>=n.t?" reach":"")+'"><div class="tp">'+ic("cupf")+n.t+'</div><div class="ar2c"><div class="ri">'+v.ic+'</div><div class="rl">'+v.l+"</div>"+(done?'<span class="tag">Récupéré</span>':ready?'<button class="btn sm" data-a="roadclaim" data-t="'+n.t+'"><span>Récupérer</span></button>':'<span class="mut">'+ic("lock")+"</span>")+"</div></div>"});
-  if(st==="cur"&&!placed)h+=mk;
-  h+="</div></section>"}
+   h+='<div class="ar2n '+(done?"done":ready?"ready":"")+'"><div class="tp">'+n.t+'</div><div class="ar2c"><div class="ri">'+v.ic+'</div><div class="rl">'+v.l+"</div>"+(done?'<span class="ok">✔</span>':ready?'<button class="btn sm" data-a="roadclaim" data-t="'+n.t+'"><span>Récupérer</span></button>':'<span class="mut">'+ic("lock")+"</span>")+"</div></div>"});
+  if(st==="cur"&&!placed)h+=pin;
+  h+='<div class="ar2p">'+(window.ARIMG&&ARIMG[i]?'<img src="'+ARIMG[i]+'" alt="">':"")+(st==="cur"?'<div class="ar2m">'+me("happy",70)+"</div>":"")+(st==="lock"?'<div class="ar2l"><i class="ic">'+IC.lock+"</i><span>encore "+left+"</span></div>":"")+"</div>"+
+   '<div class="ar2h"><b class="disp outl">'+esc(x.n)+'</b></div><div class="ar2n ar2x"><div class="tp">'+x.min+'</div><div class="ar2ban"><span>Arène '+(i+1)+"</span><span>"+ic("cupf")+x.min+"</span></div></div></section>"}
  return h+"</div>"}
+function railFill(){var t=document.querySelector(".trd"),p=t&&t.querySelector(".ar2pin"),f=t&&t.querySelector(".rf");if(!p||!f)return;f.style.height=Math.max(0,t.getBoundingClientRect().bottom-p.getBoundingClientRect().top)+"px"}
 /* ---- Grande Route (progression collective réelle, seuils de test) ---- */
 R._coll=function(mini){var s=routeState(),r=s.rs[s.cur],pct=Math.min(100,Math.max(0,(s.c.tot-r.from)/r.r.goal*100));
  return'<button class="panel" data-a="go" data-s="coll"><div class="row sp"><b>La Grande Route : '+esc(r.r.n)+'</b><span class="tag">'+Math.max(0,Math.min(r.r.goal,s.c.tot-r.from))+" / "+r.r.goal+'</span></div><div class="xpb" style="height:10px;margin-top:10px"><i style="width:'+pct+'%"></i></div>'+(mini?'<div class="mut" style="margin-top:8px">Ta contribution : '+((S.route&&S.route.pts)||0)+" pts · "+s.c.pl+" joueur"+(s.c.pl>1?"s":"")+" actif"+(s.c.pl>1?"s":"")+"</div>":"")+"</button>"};
@@ -1254,7 +1289,7 @@ function render(){if(S&&S.user==="Kylian"&&!S.mkmig){S.mkmig=1;if(S.eq&&S.eq.ski
  var f=R[scr];if(!f)return;
  var showNav=MAIN.indexOf(scr)>=0;
  document.getElementById("wm").textContent=({home:"山",pick:"戦",rank:"冠",shop:"財",skin:"衣",friends:"友",me:"我"})[scr]||"山";
- var html=f();app.innerHTML=html;mount3d();
+ var html=f();app.innerHTML=html;mount3d();if(scr==="rank")railFill();
  app.className=showNav?"":"nonav";
  nav.style.display=showNav?"flex":"none";
  if(showNav){var it=[["shop","bag","Boutique"],["rank","cup","Arènes"],["home","play","Jouer"],["skin","skin","Skin"],["me","me","Profil"]];nav.innerHTML=it.map(function(x){return'<button class="'+(scr===x[0]?"on":"")+'" data-a="tabnav" data-s="'+x[0]+'"><i class="ic ni">'+(x[1]==="me"?nme():NIC[x[1]])+"</i><span>"+x[2]+"</span>"+(x[0]==="me"&&FR.n?'<b class="nb">'+FR.n+"</b>":"")+"</button>"}).join("")}
@@ -1313,6 +1348,7 @@ document.addEventListener("click",function(e){
  case"roadclaim":{var rt=+d("t"),rn=ROAD.filter(function(x){return x.t===rt})[0];if(!rn||S.road[rt]||S.cp<rt)break;
   if(rn.c){if(!giveChest(rn.c))return toast("Tes slots de coffres sont pleins.")}else if(rn.b)S.bogas+=rn.b;else if(rn.i&&S.owned.indexOf(rn.i)<0)S.owned.push(rn.i);
   S.road[rt]=1;save();vib(20);tone(660,.2,"triangle");confetti(16);toast("Récompense récupérée");render();break}
+ case"dailyi":toast("Défi du jour : termine 2 quiz ("+Math.min(2,S.daily.games)+"/2), récompense 15 Bogas");break;
  case"claimd":resetDaily();if(S.daily.games>=2&&!S.daily.claimed){S.daily.claimed=true;S.bogas+=15;save();toast("+15 Bogas");render()}break;
  case"treg":S.tour.reg[d("id")]=true;save();toast("Inscrit au tournoi");notif("Inscription validée au tournoi.");render();break;
  case"tplay":P.tid=d("id");startGame("solo",d("m"),{ids:d("m")==="mix"?null:[d("m")]});break;

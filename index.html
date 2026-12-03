@@ -611,6 +611,9 @@ html,body{overflow-x:hidden;max-width:100vw}
 .ar2n.here .ar2c{background:linear-gradient(#fff3c0,#ffd96b)}
 .ar2n.here .tp{background:var(--shu)}
 .ar2n.here .hm{flex:none}
+
+nav .nb{position:absolute;top:2px;right:14%;min-width:17px;height:17px;border-radius:9px;background:var(--red,#e8442e);border:2px solid var(--navy);color:#fff;font-size:10px;display:grid;place-items:center;padding:0 3px}
+nav button{position:relative}
 </style>
 </head>
 <body>
@@ -674,7 +677,7 @@ function pullRemote(n){if(!remoteOn())return;try{fetch(SB+"?name=eq."+encodeURIC
 function pullAll(cb){if(!/^https?:/.test(location.protocol))return;try{fetch(SB+"?select=name,upd,cp:data->cp,level:data->level,games:data->st->games,wins:data->st->wins,rp:data->route->pts",{cache:"no-store",headers:sbh()}).then(function(r){return r.json()}).then(function(l){if(Array.isArray(l)){LB=l.map(function(x){return{n:x.name,cp:x.cp||0,level:x.level||1,games:x.games||0,wins:x.wins||0,rp:x.rp||0,upd:x.upd||0}});cb&&cb()}}).catch(function(){})}catch(e){}}
 function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}remoteSave()}
 var scr="splash",stack=[],P={},Z=null,app=document.getElementById("app"),nav=document.getElementById("nav"),ov=document.getElementById("ov");
-var MAIN=["home","pick","rank","shop","me"];
+var MAIN=["home","pick","rank","shop","friends","me"];
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
@@ -690,6 +693,7 @@ function jingle(a){a.forEach(function(f,i){setTimeout(function(){tone(f,.22,"tri
 /* ---------- ICONES ---------- */
 var NIC={
 home:'<svg viewBox="0 0 32 32"><g stroke="#0f1736" stroke-width="2" stroke-linejoin="round"><rect x="7.5" y="9" width="4" height="20" rx="1" fill="#ef4a3c"/><rect x="20.5" y="9" width="4" height="20" rx="1" fill="#ef4a3c"/><rect x="4.5" y="13" width="23" height="3.6" rx="1" fill="#ef4a3c"/><path d="M2 5.2Q16 9.6 30 5.2L29 10.2Q16 13 3 10.2Z" fill="#2f2b52"/></g><path d="M6 8Q16 10.6 26 8" stroke="#fff" stroke-opacity=".4" stroke-width="1.2" fill="none"/></svg>',
+friends:'<svg viewBox="0 0 32 32"><g stroke="#0f1736" stroke-width="2" stroke-linejoin="round"><circle cx="21" cy="11" r="5" fill="#3b9bff"/><path d="M11 28v-4a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v4z" fill="#3b9bff"/><circle cx="11" cy="10" r="5.5" fill="#ffc83d"/><path d="M1.5 28v-4.5A8 8 0 0 1 9.500 15.500h3A8 8 0 0 1 20.500 23.500V28z" fill="#ffc83d"/></g></svg>',
 play:'<svg viewBox="0 0 32 32"><g stroke="#0f1736" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M28 4 23 5.5 11.5 17 15 20.5 26.5 9z" fill="#dce6f5"/><path d="M4 4 9 5.5 20.5 17 17 20.5 5.5 9z" fill="#f6f9ff"/><path d="M19 19l6 6M13 19l-6 6" stroke-width="4.4"/><path d="M19 19l6 6M13 19l-6 6" stroke="#9a5b2a" stroke-width="2"/><path d="M15.5 22.5l7-7M9.5 15.5l7 7" stroke-width="4.6"/><path d="M15.5 22.5l7-7M9.5 15.5l7 7" stroke="#ffc83d" stroke-width="2.3"/><circle cx="26.3" cy="26.3" r="2.2" fill="#ffc83d"/><circle cx="5.7" cy="26.3" r="2.2" fill="#ffc83d"/></g></svg>',
 cup:'<svg viewBox="0 0 32 32"><g stroke="#0f1736" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 7.5H3.5c0 5 2.5 8 6 8.5M24 7.5h4.5c0 5-2.5 8-6 8.5" fill="none" stroke-width="2.4"/><path d="M8 4h16v9a8 8 0 0 1-16 0z" fill="#ffc83d"/><path d="M13 21h6l1 4h-8z" fill="#e8960c"/><rect x="9" y="25" width="14" height="4" rx="1.2" fill="#8a5a12"/></g><path d="M12 6.5v6" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/></svg>',
 bag:'<svg viewBox="0 0 32 32"><g stroke="#0f1736" stroke-width="2" stroke-linejoin="round"><path d="M4 15h24v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#b8743a"/><path d="M4 15v-3a7 7 0 0 1 7-7h10a7 7 0 0 1 7 7v3z" fill="#d99254"/><rect x="9" y="5.5" width="3.4" height="22.5" fill="#ffc83d"/><rect x="19.6" y="5.5" width="3.4" height="22.5" fill="#ffc83d"/><rect x="13.5" y="12.5" width="5" height="6.5" rx="1.2" fill="#ffe27a"/></g><path d="M7 9.5q3-3 7-3" stroke="#fff" stroke-opacity=".45" stroke-width="1.4" fill="none"/></svg>'
@@ -842,15 +846,20 @@ R.tuto=function(){var st=P.n||0,L=[["Bienvenue sur le Mont des Quiz ! C'est ici 
  if(st>=4)return R._tq();var x=L[st];return'<div class="scr" style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:20px;max-width:560px;margin:0 auto"><div class="cen float">'+mascot({skin:S.eq.skin,size:190,mood:x[1]})+'</div><div class="bubble">'+x[0]+'</div>'+btn(st<3?"Suivant":"Faire un essai",'data-a="tuto" data-n="'+(st+1)+'"')+'<button class="chip" style="align-self:center" data-a="tutoskip">Passer</button></div>'};
 R._tq=function(){var q=QS.filter(function(q){return q.m==="wh"&&q.t==="u"&&q.d===1})[0];P.tq=P.tq||{q:q,ch:shuffle([q.a].concat(q.x))};var t=P.tq;
  return'<div class="scr" style="max-width:560px;margin:0 auto;padding-top:calc(20px + var(--sat))"><div class="tag red">ESSAI</div><div class="qp"><div class="qt">'+esc(t.q.q)+'</div></div><div class="ops" style="margin-top:0">'+t.ch.map(function(c,i){return'<button class="op" data-a="tutoans" data-i="'+i+'"><span class="l">'+"ABCD"[i]+"</span>"+esc(c)+"</button>"}).join("")+"</div></div>"};
+function modeCards(){var tn=WCFG.tours[0];
+ function card(a,c,k,t,sub,tag){return'<button class="mcard" '+a+' style="--c1:'+c[0]+';--c2:'+c[1]+'"><span class="mk">'+k+'</span><span class="mt2"><b class="disp outl">'+t+'</b><small>'+sub+'</small></span>'+(tag?'<span class="mtag">'+tag+'</span>':"")+'</button>'}
+ return'<div class="mcl">'+
+ card('data-a="go" data-s="tour"',["#d9a93a","#a8791a"],"祭","Tournois",tn?esc(tn.n)+" · "+tn.p+" participants · "+tn.st:"Aucun tournoi planifié pour l'instant.",tn?"Ouvert":"Bientôt")+
+ card('data-a="go" data-s="solo"',["#3a63b8","#243f85"],"個","Solo","Entraîne-toi, gagne de l'XP et des Bogas.","XP · "+ic("boga")+" Bogas")+
+ card('data-a="tabnav" data-s="friends"',["#2f9a66","#1c6d47"],"友","Duel amical","Défie un ami sur les mêmes questions. XP seulement.",FR.n?FR.n+" à traiter":"Amis")+'</div>'}
 R.home=function(){frPoll();resetDaily();var ar=arenaOf(S.cp),nx=ARENAS[ar.i+1],d=S.daily;
  return hud()+'<div class="scr">'+
  '<div class="arena" style="--a1:'+ar.c1+';--a2:'+ar.c2+'"><div class="w3h" id="w3h"></div>'+arenaScene()+'<div class="atitle"><small>ARÈNE '+(ar.i+1)+'</small><b class="disp outl">'+esc(ar.n)+'</b></div><div class="pose"><div class="float">'+me("happy",150)+'</div></div></div>'+
  '<button class="panel arbar" data-a="tabnav" data-s="rank"><div class="row sp"><span class="row">'+ic("cupf")+'<b class="disp">'+S.cp+'</b></span><span class="mut">'+(nx?"Prochaine arène à "+nx.min+" : "+esc(nx.n):"Arène maximale atteinte")+'</span></div><div class="xpb big"><i style="width:'+arPct(S.cp,ar)+'%"></i></div></button>'+
- '<div style="margin-top:16px">'+btn("JOUER",'data-a="tabnav" data-s="pick"',"big")+"</div>"+
+ '<div style="margin-top:16px">'+btn("JOUER EN CLASSÉ",'data-a="rankplay"',"big")+"</div>"+'<div style="margin-top:14px">'+modeCards()+"</div>"+
  sh("Mes coffres")+'<div class="slots">'+S.chests.map(slotHtml).join("")+"</div>"+
- sh("Modes")+'<div class="qms"><button class="qm" style="--b1:var(--purple);--b2:var(--purple2)" data-a="rankplay"><i>'+ic("play")+'</i><b class="disp">Duel classé</b><small>Trophées</small></button><button class="qm" data-a="go" data-s="solo"><i>'+ic("bolt")+'</i><b class="disp">Solo</b><small>Tes univers</small></button><button class="qm" style="--b1:var(--orange);--b2:var(--orange2)" data-a="go" data-s="tour"><i>'+ic("cup")+'</i><b class="disp">Tournois</b><small>Récompenses</small></button></div>'+
- sh("Défi du jour")+'<div class="panel"><div class="row sp"><div>Termine 2 quiz aujourd\'hui<div class="mut">'+Math.min(2,d.games)+"/2 · récompense : "+ic("boga")+" 15</div></div>"+(d.claimed?'<span class="tag">Récupéré</span>':'<button class="btn sm gold" data-a="claimd" '+(d.games>=2?"":"disabled")+"><span>Récupérer</span></button>")+"</div></div>"+
- (FR.n?'<button class="panel" data-a="go" data-s="friends"><div class="row sp"><b>Amis</b><span class="tag red">'+FR.n+' à traiter</span></div><div class="mut">Défis reçus ou demandes d\'amis en attente.</div></button>':"")+sh("La Grande Route")+R._coll(true)+'<div class="grid" style="margin-top:10px"><button class="mode" data-a="go" data-s="season1"><b>Saison 1</b><span class="mut">Le réveil de la Grande Route</span></button><button class="mode" data-a="go" data-s="origin"><b>La mascotte</b><span class="mut">Son histoire</span></button></div>'+"</div>"};
+  sh("Défi du jour")+'<div class="panel"><div class="row sp"><div>Termine 2 quiz aujourd\'hui<div class="mut">'+Math.min(2,d.games)+"/2 · récompense : "+ic("boga")+" 15</div></div>"+(d.claimed?'<span class="tag">Récupéré</span>':'<button class="btn sm gold" data-a="claimd" '+(d.games>=2?"":"disabled")+"><span>Récupérer</span></button>")+"</div></div>"+
+ sh("La Grande Route")+R._coll(true)+'<div class="grid" style="margin-top:10px"><button class="mode" data-a="go" data-s="season1"><b>Saison 1</b><span class="mut">Le réveil de la Grande Route</span></button><button class="mode" data-a="go" data-s="origin"><b>La mascotte</b><span class="mut">Son histoire</span></button></div>'+"</div>"};
 R._coll=function(mini){var base=31240,goal=50000,cur=base+S.contrib;var pct=Math.min(100,cur/goal*100);
  return'<button class="panel" data-a="go" data-s="coll"><div class="row sp"><b>Étape 1 : le Mont des Quiz</b><span class="tag">'+cur.toLocaleString("fr-FR")+" / "+goal.toLocaleString("fr-FR")+'</span></div><div class="xpb" style="height:10px;margin-top:10px"><i style="width:'+pct+'%"></i></div>'+(mini?'<div class="mut" style="margin-top:8px">Ta contribution : '+S.contrib+" bonnes réponses</div>":"")+"</button>"};
 function resetDaily(){if(S.daily.day!==today())S.daily={day:today(),games:0,claimed:false}}
@@ -1199,7 +1208,7 @@ R.friends=function(){if(!P._l){P._l=1;pullAll(function(){if(scr==="friends")rend
  if(FR.outR.length)h+=sh("Demandes envoyées")+FR.outR.map(function(n){return'<div class="panel frr"><div class="fra">'+frAv(n)+'</div><div class="frt"><b>'+esc(n)+'</b><small>En attente de réponse</small></div></div>'}).join("");
  if(FR.done.length)h+=sh("Derniers duels")+'<div class="panel flat" style="padding:0">'+FR.done.slice(0,8).map(function(c){var mine=c.a===me0,opp=mine?c.b:c.a,ms=mine?c.sa:c.sb,os=mine?c.sb:c.sa,r=ms>os?"win":ms<os?"lose":"mut";return'<div class="lb"><div style="flex:1;min-width:0"><b>'+esc(opp)+'</b><div class="mut">'+fdate(c.at)+'</div></div><div style="text-align:right"><b>'+ms+" - "+os+'</b><div class="'+r+'" style="font-size:12px">'+(ms>os?"Victoire":ms<os?"Défaite":"Égalité")+'</div></div></div>'}).join("")+"</div>";
  h+=sh("Ajouter un ami")+'<div class="panel"><div class="mut" style="margin-bottom:8px">Entre le pseudo du joueur ou choisis dans la liste.</div><div class="row" style="gap:8px"><input id="fq" type="text" placeholder="Pseudo" autocomplete="off" style="flex:1;min-width:0"><button class="btn sm gold" data-a="faddq"><span>Ajouter</span></button></div>'+(sug.length?'<div class="chips" style="margin-top:10px">'+sug.map(function(n){return'<button class="chip" data-a="fadd" data-n="'+n+'">+ '+esc(n)+'</button>'}).join("")+"</div>":'<div class="mut" style="margin-top:8px">Tu as déjà ajouté tous les joueurs.</div>')+"</div>";
- return top("Amis")+'<div class="scr stack">'+h+"</div>"};
+ return hud()+'<div class="scr">'+h+"</div>"};
 function frAct(k,n){var me0=CUR;
  var done=function(m){if(m)toast(m);FRT=0;frLoad(function(){if(scr==="friends")render()},true)};
  var err=function(){toast("Échec : vérifie ta connexion")};
@@ -1217,11 +1226,11 @@ function frAct(k,n){var me0=CUR;
 function render(){if(S&&S.user==="Kylian"&&!S.mkmig){S.mkmig=1;if(S.eq&&S.eq.skin==="night")S.eq.skin="cream";save()}
  var f=R[scr];if(!f)return;
  var showNav=MAIN.indexOf(scr)>=0;
- document.getElementById("wm").textContent=({home:"山",pick:"戦",rank:"冠",shop:"財",me:"我"})[scr]||"山";
+ document.getElementById("wm").textContent=({home:"山",pick:"戦",rank:"冠",shop:"財",friends:"友",me:"我"})[scr]||"山";
  var html=f();app.innerHTML=html;mount3d();
  app.className=showNav?"":"nonav";
  nav.style.display=showNav?"flex":"none";
- if(showNav){var it=[["home","home","Accueil"],["pick","play","Jouer"],["rank","cup","Arènes"],["shop","bag","Boutique"],["me","me","Profil"]];nav.innerHTML=it.map(function(x){return'<button class="'+(scr===x[0]?"on":"")+'" data-a="tabnav" data-s="'+x[0]+'"><i class="ic ni">'+(x[1]==="me"?nme():NIC[x[1]])+"</i><span>"+x[2]+"</span></button>"}).join("")}
+ if(showNav){var it=[["shop","bag","Boutique"],["rank","cup","Arènes"],["home","play","Jouer"],["friends","friends","Amis"],["me","me","Profil"]];nav.innerHTML=it.map(function(x){return'<button class="'+(scr===x[0]?"on":"")+'" data-a="tabnav" data-s="'+x[0]+'"><i class="ic ni">'+(x[1]==="me"?nme():NIC[x[1]])+"</i><span>"+x[2]+"</span>"+(x[0]==="friends"&&FR.n?'<b class="nb">'+FR.n+"</b>":"")+"</button>"}).join("")}
  clearInterval(tick);if(scr==="quiz")nextQ();if(scr==="home"&&S.chests.some(function(x){return x&&x.s==="u"}))startTick();if(scr==="result")setTimeout(animRes,30);
 }
 /* ---------- ACTIONS ---------- */

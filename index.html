@@ -1180,7 +1180,7 @@ R.coll=function(){return top("Progression collective")+'<div class="scr"><div cl
 R.notif=function(){if(S.unread){S.unread=0;save()}var l=S.notif.length?S.notif:[{t:"Bienvenue sur Whoga. Le premier tournoi est ouvert.",at:Date.now()}];
  return top("Notifications")+'<div class="scr"><div class="panel flat" style="padding:0">'+l.map(function(n){return'<div class="lb"><div style="flex:1">'+esc(n.t)+'<div class="mut">'+fdate(n.at)+"</div></div></div>"}).join("")+"</div></div>"};
 function sw(k,l){return'<div class="row sp" style="padding:12px 0;border-bottom:1px solid var(--line)"><span>'+l+'</span><button class="sw '+(S[k]?"on":"")+'" data-a="sw" data-k="'+k+'" aria-label="'+l+'"></button></div>'}
-R.set=function(){return top("Paramètres")+'<div class="scr"><div class="panel flat">'+sw("snd","Sons")+sw("vib","Vibrations")+'<div class="row sp" style="padding:12px 0"><span>Langue</span><span class="mut">Français</span></div></div>'+sh("Compte")+'<div class="stack">'+btn("Espace admin (maquette)",'data-a="go" data-s="admin"',"sec")+btn("Changer de profil",'data-a="logout"',"sec")+btn(P.cf?"Confirmer : tout effacer":"Réinitialiser le prototype",'data-a="reset"',"sec")+'</div><div class="note" style="margin-top:16px">Pour installer Whoga : sur iPhone, Partager puis « Sur l\'écran d\'accueil ». Sur Android, menu du navigateur puis « Installer l\'application ».</div></div>'};
+R.set=function(){return top("Paramètres")+'<div class="scr"><div class="panel flat">'+sw("mus","Musique")+sw("snd","Sons")+sw("vib","Vibrations")+'<div class="row sp" style="padding:12px 0"><span>Langue</span><span class="mut">Français</span></div></div>'+sh("Compte")+'<div class="stack">'+btn("Espace admin (maquette)",'data-a="go" data-s="admin"',"sec")+btn("Changer de profil",'data-a="logout"',"sec")+btn(P.cf?"Confirmer : tout effacer":"Réinitialiser le prototype",'data-a="reset"',"sec")+'</div><div class="note" style="margin-top:16px">Pour installer Whoga : sur iPhone, Partager puis « Sur l\'écran d\'accueil ». Sur Android, menu du navigateur puis « Installer l\'application ».</div></div>'};
 R.admin=function(){var tab=P.tab||"q";var pend=QS.filter(function(q){return(S.qstatus[q.id]||"a")==="a"}).length;
  return top("Admin (maquette)")+'<div class="scr"><div class="note">Maquette de l\'espace d\'administration. Dans la V1 réelle : application web séparée, accès par rôles.</div><div class="stat" style="margin:12px 0"><div><b>'+QS.length+"</b><span>Questions</span></div><div><b>"+pend+"</b><span>À valider</span></div><div><b>"+mangas().length+"</b><span>Mangas</span></div><div><b>1</b><span>Joueur (local)</span></div></div>"+
  sh("Ajouter un manga")+'<div class="row"><input type="text" id="nm" placeholder="Nom du manga"><button class="btn sm" data-a="addm"><span>Ajouter</span></button></div><div class="mut" style="margin-top:6px">Un manga ajouté apparaît tout de suite dans le choix, sans reconstruire l\'application.</div>'+
@@ -1390,7 +1390,7 @@ function render(){if(S&&S.user==="Kylian"&&!S.mkmig){S.mkmig=1;if(S.eq&&S.eq.ski
  var f=R[scr];if(!f)return;
  var showNav=MAIN.indexOf(scr)>=0;
  document.getElementById("wm").textContent=({home:"山",pick:"戦",rank:"冠",shop:"財",skin:"衣",friends:"友",me:"我"})[scr]||"山";
- document.body.classList.toggle("wall",scr==="splash"||scr==="who");var html=f();app.innerHTML=html;mount3d();if(scr==="rank")railFill();
+ if(S&&S.mus===undefined)S.mus=true;if(window.MUS){MUS.set(scr==="quiz"||scr==="match"?"quiz":"menu");if(S&&S.mus===false)MUS.stop()}document.body.classList.toggle("wall",scr==="splash"||scr==="who");var html=f();app.innerHTML=html;mount3d();if(scr==="rank")railFill();
  app.className=showNav?"":"nonav";
  nav.style.display=showNav?"flex":"none";
  if(showNav){var it=[["shop","bag","Boutique"],["rank","cup","Arènes"],["home","play","Jouer"],["skin","skin","Skin"],["me","me","Profil"]];nav.innerHTML=it.map(function(x){return'<button class="'+(scr===x[0]?"on":"")+'" data-a="tabnav" data-s="'+x[0]+'"><i class="ic ni">'+(x[1]==="me"?nme():NIC[x[1]])+"</i><span>"+x[2]+"</span>"+(x[0]==="me"&&FR.n?'<b class="nb">'+FR.n+"</b>":"")+"</button>"}).join("")}
@@ -1460,7 +1460,7 @@ document.addEventListener("click",function(e){
  case"equip":{var c=d("c"),id=d("id");S.eq[c]=id==="none"?null:id;if(c==="skin"&&id==="none")S.eq.skin="cream";save();render();break}
  case"ad":adModal();break;
  case"adclose":ov.classList.remove("on");if(el.getAttribute("data-r")){S.bogas+=CFG.bogas.ad;save();toast("+"+CFG.bogas.ad+" Bogas");render()}break;
- case"sw":S[d("k")]=!S[d("k")];save();render();break;
+ case"sw":S[d("k")]=!S[d("k")];save();render();if(d("k")==="mus"&&window.MUS){if(S.mus)MUS.start();else MUS.stop()}break;
  case"logout":stack=[];go("who",{},false);break;
  case"bkexp":{var bj=JSON.stringify(S);var shw=function(){ov.innerHTML='<div class="box"><div class="upin"><div class="disp upt outl" style="font-size:24px">Sauvegarde</div><div class="mut" style="margin:6px 0">Copie ce texte et garde-le (notes, message à toi-même).</div><textarea id="bkt" readonly style="width:100%;height:120px;border:3px solid var(--navy);border-radius:12px;padding:8px;font-size:11px">'+esc(bj)+'</textarea>'+btn("Fermer",'data-a="closeov"')+"</div></div>";ov.classList.add("on");var t=document.getElementById("bkt");if(t){t.focus();t.select()}};try{navigator.clipboard.writeText(bj).then(function(){toast("Sauvegarde copiée")},shw)}catch(e){shw()}break}
  case"bkimp":{ov.innerHTML='<div class="box"><div class="upin"><div class="disp upt outl" style="font-size:24px">Restaurer</div><div class="mut" style="margin:6px 0">Colle ici ta sauvegarde. Elle remplace le profil actuel.</div><textarea id="bkt" style="width:100%;height:120px;border:3px solid var(--navy);border-radius:12px;padding:8px;font-size:11px"></textarea>'+btn("Restaurer",'data-a="bkgo"')+btn("Annuler",'data-a="closeov"',"sec")+"</div></div>";ov.classList.add("on");break}
@@ -1479,11 +1479,69 @@ function adModal(){var n=3;ov.innerHTML='<div class="box"><div class="tag red">P
 function interstitial(){var n=3;ov.innerHTML='<div class="box"><div class="tag">PUBLICITÉ SIMULÉE</div><div class="panel" style="margin:14px 0;padding:34px 14px"><div class="disp h2">Interstitiel</div><div class="mut" style="margin-top:8px">Jamais pendant un duel ou un tournoi. Fréquence limitée.</div></div><div id="adb"><button class="btn sec" disabled><span>Fermer dans '+n+"</span></button></div></div>";ov.classList.add("on");
  var iv=setInterval(function(){n--;var b=document.getElementById("adb");if(!b){clearInterval(iv);return}if(n<=0){clearInterval(iv);b.innerHTML=btn("Fermer",'data-a="closeov"',"sec")}else b.innerHTML='<button class="btn sec" disabled><span>Fermer dans '+n+"</span></button>"},1000)}
 window.addEventListener("beforeunload",save);
-window.WG={get S(){return S},get Z(){return Z},get scr(){return scr},T:T,CFG:CFG,QS:QS,go:function(s,p){go(s,p)},pickQ:pickQ,buildQ:buildQ,startGame:startGame,save:save,ARENAS:ARENAS,ROAD:ROAD,CHEST:CHEST,arenaOf:arenaOf,routeAdd:routeAdd,mreact:mreact,frAct:frAct,frLoad:frLoad,FR:function(){return FR},WCFG:WCFG,giveChest:giveChest,openChest:openChest,P:function(){return P}};
+window.WG={MUS:typeof MUS!=="undefined"?MUS:null,get S(){return S},get Z(){return Z},get scr(){return scr},T:T,CFG:CFG,QS:QS,go:function(s,p){go(s,p)},pickQ:pickQ,buildQ:buildQ,startGame:startGame,save:save,ARENAS:ARENAS,ROAD:ROAD,CHEST:CHEST,arenaOf:arenaOf,routeAdd:routeAdd,mreact:mreact,frAct:frAct,frLoad:frLoad,FR:function(){return FR},WCFG:WCFG,giveChest:giveChest,openChest:openChest,P:function(){return P}};
 if("serviceWorker" in navigator){try{window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}}
 render();
 if(CUR)pullRemote(CUR);
+/* Musique originale Whoga, générée en direct (Web Audio). Deux thèmes : menu et duel. */
+var MUS=window.MUS=(function(){
+ var X=null,OUT=null,NZ=null,cur=null,want="menu",step=0,nt=0,timer=null;
+ function mf(m){return 440*Math.pow(2,(m-69)/12)}
+ function noise(){if(NZ)return NZ;var n=X.sampleRate,b=X.createBuffer(1,n,n),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;return NZ=b}
+ function env(g,t,a,v,dec){g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)}
+ function kick(t,v){var o=X.createOscillator(),g=X.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);env(g,t,.003,v,.28);o.connect(g);g.connect(OUT);o.start(t);o.stop(t+.35)}
+ function taiko(t,v){var o=X.createOscillator(),g=X.createGain();o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(58,t+.25);env(g,t,.004,v,.42);o.connect(g);g.connect(OUT);o.start(t);o.stop(t+.5);
+  var s=X.createBufferSource(),f=X.createBiquadFilter(),h=X.createGain();s.buffer=noise();f.type="lowpass";f.frequency.value=500;env(h,t,.002,v*.5,.12);s.connect(f);f.connect(h);h.connect(OUT);s.start(t,Math.random()*.5,.2)}
+ function snare(t,v){var s=X.createBufferSource(),f=X.createBiquadFilter(),g=X.createGain();s.buffer=noise();f.type="bandpass";f.frequency.value=1900;f.Q.value=.8;env(g,t,.002,v,.16);s.connect(f);f.connect(g);g.connect(OUT);s.start(t,Math.random()*.5,.22);
+  var o=X.createOscillator(),h=X.createGain();o.type="triangle";o.frequency.value=190;env(h,t,.002,v*.35,.08);o.connect(h);h.connect(OUT);o.start(t);o.stop(t+.12)}
+ function hat(t,v,l){var s=X.createBufferSource(),f=X.createBiquadFilter(),g=X.createGain();s.buffer=noise();f.type="highpass";f.frequency.value=7500;env(g,t,.001,v,l||.035);s.connect(f);f.connect(g);g.connect(OUT);s.start(t,Math.random()*.5,.1)}
+ function pluck(t,m,v,dec,br){var f=X.createBiquadFilter(),g=X.createGain();f.type="lowpass";f.Q.value=2;f.frequency.setValueAtTime(br||3200,t);f.frequency.exponentialRampToValueAtTime(500,t+dec);env(g,t,.004,v,dec);f.connect(g);g.connect(OUT);
+  [["triangle",0],["sawtooth",4]].forEach(function(o){var c=X.createOscillator();c.type=o[0];c.frequency.value=mf(m);c.detune.value=o[1];c.connect(f);c.start(t);c.stop(t+dec+.05)})}
+ function bass(t,m,d,v){var f=X.createBiquadFilter(),g=X.createGain();f.type="lowpass";f.frequency.value=420;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.setValueAtTime(v,t+d*.7);g.gain.exponentialRampToValueAtTime(0.0001,t+d);f.connect(g);g.connect(OUT);
+  ["sine","triangle"].forEach(function(ty){var c=X.createOscillator();c.type=ty;c.frequency.value=mf(m);c.connect(f);c.start(t);c.stop(t+d+.02)})}
+ function pad(t,ms,d,v){var f=X.createBiquadFilter(),g=X.createGain();f.type="lowpass";f.frequency.value=900;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.3);g.gain.linearRampToValueAtTime(v*.7,t+d*.8);g.gain.linearRampToValueAtTime(0.0001,t+d);f.connect(g);g.connect(OUT);
+  ms.forEach(function(m){[-6,6].forEach(function(dt){var c=X.createOscillator();c.type="sawtooth";c.frequency.value=mf(m);c.detune.value=dt;c.connect(f);c.start(t);c.stop(t+d+.05)})})}
+ var _=null;
+ /* Thème menu : 92 BPM, ré mineur, Dm Bb C Am */
+ var MENU={bpm:92,len:128,
+  ch:[[50,[62,65,69]],[46,[62,65,70]],[48,[64,67,72]],[45,[64,69,72]]],
+  mel:[74,_,72,69,72,_,74,_, 77,_,74,_,72,70,69,_, 72,_,76,_,74,72,_,67, 69,_,_,_,72,69,67,64,
+       69,74,77,_,76,74,72,_, 74,_,70,_,74,77,_,79, 76,_,72,_,79,_,76,74, 76,_,_,_,_,_,_,_],
+  play:function(s,t,sd){var bar=Math.floor(s/16)%4,b=s%16,c=this.ch[bar];
+   if(b===0)pad(t,c[1],sd*16,.035);
+   if(b===0||b===10)kick(t,.5);if(b===4||b===12)snare(t,.12);if(b%2===0)hat(t,b%4===2?.05:.025);
+   if(b===0||b===6||b===8||b===14)bass(t,c[0],sd*(b===6||b===14?2:3),.16);
+   var arp=c[1][[0,1,2,1][b%4]]+12;if(b%2===1)pluck(t,arp,.025,.25,2200);
+   var m=this.mel[(s%128)>>1];if(s%2===0&&m!=null&&s>=32)pluck(t,m,.07,.6,3600)}};
+ /* Thème duel : 138 BPM, la mineur, Am F G E, taikos */
+ var DUEL={bpm:138,len:64,
+  ch:[[45,[69,72,76]],[41,[69,72,77]],[43,[67,71,74]],[40,[68,71,76]]],
+  rif:[81,_,79,76,_,74,76,_,81,_,84,_,83,_,79,_],
+  play:function(s,t,sd){var bar=Math.floor(s/16)%4,b=s%16,c=this.ch[bar];
+   if(b===0||b===3||b===8||b===11)taiko(t,b===0?.55:.38);if(b===4||b===12)snare(t,.16);hat(t,b%4===2?.06:.03);
+   if(b%2===0)bass(t,c[0]+(b%4===2?12:0),sd*1.6,.15);
+   if(b===0)pad(t,c[1],sd*16,.025);
+   var r=this.rif[b];if(r!=null)pluck(t,bar===3&&r===79?80:r,.05,.22,4200);
+   if(bar===3&&b===14)pluck(t,80,.05,.3,4200)}};
+ var TR={menu:MENU,quiz:DUEL};
+ function sched(){if(!X||!cur)return;var tr=TR[cur],sd=60/tr.bpm/4;
+  while(nt<X.currentTime+.15){try{tr.play(step,nt,sd)}catch(e){}step=(step+1)%tr.len;nt+=sd}}
+ function on(){return typeof S!=="undefined"&&S&&S.mus!==false}
+ function init(){if(X)return true;try{X=AC=AC||new(window.AudioContext||window.webkitAudioContext)();OUT=X.createGain();OUT.gain.value=.55;var cp=X.createDynamicsCompressor();OUT.connect(cp);cp.connect(X.destination);return true}catch(e){return false}}
+ function start(){if(!on()){stop();return}if(!init())return;if(X.state==="suspended")X.resume();
+  if(cur!==want){cur=want;step=0;nt=X.currentTime+.08}
+  if(!timer)timer=setInterval(sched,30)}
+ function stop(){cur=null;if(timer){clearInterval(timer);timer=null}}
+ document.addEventListener("pointerdown",function(){start()},true);
+ document.addEventListener("visibilitychange",function(){if(!X)return;if(document.hidden)X.suspend();else if(cur)X.resume()});
+ return{dbg:function(){return[X&&X.state,X&&Math.round(X.currentTime*10)/10,cur,!!timer]},set:function(m){want=m;if(X&&timer&&cur!==m&&on())start()},start:start,stop:stop,
+  /* rendu hors ligne pour tests */
+  render:function(m,sec){var oc=new OfflineAudioContext(1,44100*sec,44100),sv=[X,OUT,NZ];X=oc;NZ=null;OUT=oc.createGain();OUT.gain.value=.55;var cp=oc.createDynamicsCompressor();OUT.connect(cp);cp.connect(oc.destination);
+   var tr=TR[m],sd=60/tr.bpm/4,s=0;for(var t=0;t<sec-.5;t+=sd){tr.play(s,t,sd);s=(s+1)%tr.len}X=sv[0];OUT=sv[1];NZ=sv[2];return oc.startRendering()}}
 })();
+
+})();
+
 </script>
 </body>
 </html>

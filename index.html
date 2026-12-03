@@ -810,6 +810,10 @@ body:not(.ing) .panel{padding:12px 14px}
 body:not(.ing) .stat{gap:8px}
 body:not(.ing) .stat>div{padding:8px 4px}
 body:not(.ing) .grid{gap:10px}
+
+/* Jouer en classé : kanji + sous-titre, comme Solo et Tournois */
+.abig .k{font-family:"Noto Serif JP","Yu Mincho",serif;font-weight:900;font-size:clamp(30px,9vw,38px);line-height:1;color:#fff;text-shadow:-2px 0 var(--ink),2px 0 var(--ink),0 -2px var(--ink),0 3px var(--ink)}
+.abig b.outl{font-family:inherit;font-size:clamp(12px,3.7vw,15px)!important;line-height:1.1;color:#fff}
 </style>
 </head>
 <body>
@@ -1061,7 +1065,7 @@ R.home=function(){frPoll();resetDaily();var ar=arenaOf(S.cp),nx=ARENAS[ar.i+1],d
  '<button class="anext" data-a="tabnav" data-s="rank"><span class="an1">'+ic("cupf")+'<b>'+S.cp+'</b></span><span class="an2"><span class="xpb"><i style="width:'+arPct(S.cp,ar)+'%"></i></span><small>'+(nx?"Prochaine arène : "+esc(nx.n)+" ("+nx.min+")":"Arène maximale atteinte")+'</small></span></button></div>'+
  '<div class="slots hs">'+S.chests.map(slotHtml).join("")+"</div>"+
  '<div class="abar"><button class="abs" data-a="go" data-s="solo" style="--c1:#3a63b8;--c2:#243f85"><span class="k">個</span><b class="outl">Solo</b></button>'+
- '<button class="abig" data-a="rankplay"><b class="disp">Jouer en classé</b><small>'+ic("cupf")+" Gagne des trophées</small></button>"+
+ '<button class="abig" data-a="rankplay"><span class="k">闘</span><b class="outl">Jouer en classé</b></button>'+
  '<button class="abs off" disabled aria-disabled="true" style="--c1:#b4b4b4;--c2:#8e8e8e"><span class="k">祭</span><b class="outl">Tournois</b><small class="soon">Bientôt</small></button></div>'+
  "</div>"};
 R._coll=function(mini){var base=31240,goal=50000,cur=base+S.contrib;var pct=Math.min(100,cur/goal*100);

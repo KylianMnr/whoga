@@ -421,7 +421,7 @@ nav button.on{color:#fff;background:linear-gradient(180deg,#4b8cf0 0,#2a62c9 55%
 nav button.on .ni{filter:none;transform:scale(1.18);animation:bounce .6s var(--spring)}
 /* arène */
 .arena{border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink),0 14px 26px rgba(2,8,30,.45)}
-.arena::after{content:"";position:absolute;inset:0;border-radius:19px;box-shadow:inset 0 0 0 3px #ffd25e,inset 0 0 0 5px rgba(15,23,54,.55),inset 0 -50px 50px -30px rgba(0,0,0,.35);pointer-events:none;z-index:3}
+.arena::after{content:"";position:absolute;inset:0;border-radius:19px;box-shadow:inset 0 0 0 3px #ffd25e;pointer-events:none;z-index:3}
 .atitle{z-index:4;top:12px}
 .atitle small{display:inline-block;background:rgba(10,20,56,.75);border:2px solid #ffd25e;border-radius:99px;padding:2px 12px;font-size:11px;letter-spacing:.18em;text-shadow:none;margin-bottom:4px}
 .atitle b{font-size:28px;text-shadow:var(--tso)}
@@ -631,7 +631,7 @@ nav button{position:relative}
 .ar2n.reach::after{content:"";position:absolute;left:35.5px;width:5px;top:50%;height:calc(100% + 20px);background:linear-gradient(#ff7a5c,#e8442e);z-index:0}
 .ar2n:last-child.reach::after{height:calc(50% + 10px + 18px)}
 .ar2n .tp,.ar2n .ar2c{position:relative;z-index:1}
-.ar2n.here .tp{background:var(--shu);color:#fff;font-size:15px;box-shadow:0 0 0 3px #fff,0 0 14px #ff7a5c}
+.ar2n.here{min-height:36px}.ar2n.here .tp{background:var(--shu);color:#fff;font-size:15px;box-shadow:0 0 0 3px #fff,0 0 14px #ff7a5c}
 .ar2n:not(.reach) .tp{background:#4a5a8f}
 </style>
 </head>
@@ -1021,7 +1021,7 @@ function arenasHtml(){var cur=arenaOf(S.cp),pv=P.pv==null?cur.i:P.pv,a=ARENAS[pv
  return h+"</div>"}
 R.rank=function(){var tab=P.tab||"arenes";if(tab==="road")tab="arenes";
  var tabs='<div class="row" style="margin-bottom:12px">'+[["arenes","Parcours"],["season","Classement"]].map(function(x){return'<button class="chip '+(tab===x[0]?"on":"")+'" data-a="tab" data-t="'+x[0]+'">'+x[1]+"</button>"}).join("")+"</div>";
- if(tab==="arenes"){if(!P._sc){P._sc=1;setTimeout(function(){var e=document.querySelector(".ar2.cur");if(e&&e.scrollIntoView&&scr==="rank")e.scrollIntoView({block:"start"})},120)}return hud()+'<div class="scr">'+tabs+arenasHtml()+"</div>"}
+ if(tab==="arenes"){if(!P._sc){P._sc=1;setTimeout(function(){var e=document.querySelector(".ar2n.here")||document.querySelector(".ar2.cur");if(e&&e.scrollIntoView&&scr==="rank")e.scrollIntoView({block:"center"})},120)}return hud()+'<div class="scr">'+tabs+arenasHtml()+"</div>"}
  if(tab==="road")return hud()+'<div class="scr">'+sh("Route des trophées")+tabs+roadHtml()+"</div>";
  if(!P._lb){P._lb=1;pullAll(function(){if(scr==="rank")render()})}
  var real=LB.slice().sort(function(a,b){return b.cp-a.cp}),rh="";
@@ -1152,7 +1152,7 @@ R.tour=function(){var tn=WCFG.tours,h='';
 function arenasHtml(){var cur=arenaOf(S.cp),h='<div class="trd">';
  for(var i=ARENAS.length-1;i>=0;i--){var x=ARENAS[i],nx=ARENAS[i+1],st=i<cur.i?"done":i===cur.i?"cur":"lock",left=Math.max(0,x.min-S.cp);
   h+='<section class="ar2 '+st+'" style="--a1:'+x.c1+';--a2:'+x.c2+'"><div class="ar2p">'+(window.ARIMG&&ARIMG[i]?'<img src="'+ARIMG[i]+'" alt="">':"")+'<div class="ar2t"><small>ARÈNE '+(i+1)+'</small><b class="disp outl">'+esc(x.n)+'</b></div><div class="ar2b">'+(st==="lock"?'<i class="ic">'+IC.lock+"</i>"+ic("cupf")+x.min+"<em>encore "+left+"</em>":st==="cur"?'<span>TON ARÈNE</span>':"<span>TERMINÉE</span>")+"</div>"+(st==="cur"?'<div class="ar2m">'+me("happy",74)+"</div>":"")+"</div>";
-  var nodes=ROAD.filter(function(n){return n.t>=x.min&&(!nx||n.t<nx.min)}).sort(function(a,b){return b.t-a.t}),placed=false,mk='<div class="ar2n here reach"><div class="tp">'+ic("cupf")+S.cp+'</div><div class="ar2c"><div class="hm">'+me("happy",44)+"</div><b>Toi</b></div></div>";
+  var nodes=ROAD.filter(function(n){return n.t>=x.min&&(!nx||n.t<nx.min)}).sort(function(a,b){return b.t-a.t}),placed=false,mk='<div class="ar2n here reach"><div class="tp">'+ic("cupf")+S.cp+'</div></div>';
   h+='<div class="ar2r '+(st==="done"?"full":"")+'">';
   nodes.forEach(function(n){if(st==="cur"&&!placed&&S.cp>=n.t){placed=true;h+=mk}
    var done=S.road[n.t],ready=!done&&S.cp>=n.t,v=rewardView(n);

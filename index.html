@@ -1275,26 +1275,33 @@ R.admin=function(){var tab=P.tab||"q";var pend=QS.filter(function(q){return(S.qs
  sh("Ajouter un manga")+'<div class="row"><input type="text" id="nm" placeholder="Nom du manga"><button class="btn sm" data-a="addm"><span>Ajouter</span></button></div><div class="mut" style="margin-top:6px">Un manga ajouté apparaît tout de suite dans le choix, sans reconstruire l\'application.</div>'+
  sh("File de validation des questions")+'<div class="panel flat" style="padding:0">'+QS.slice(0,25).map(function(q){var st=S.qstatus[q.id]||"a";return'<div class="lb" style="flex-wrap:wrap"><div style="flex:1;min-width:200px">'+esc(q.t==="w"?"Qui suis-je ? "+q.c[0]:q.q)+'<div class="mut">'+q.m.toUpperCase()+" · type "+q.t+" · diff. "+q.d+'</div></div><div class="row"><button class="chip '+(st==="v"?"on":"")+'" data-a="qs" data-id="'+q.id+'" data-v="v">Valider</button><button class="chip '+(st==="r"?"on":"")+'" data-a="qs" data-id="'+q.id+'" data-v="r">Rejeter</button></div></div>'}).join("")+'</div><div class="mut" style="margin-top:8px">25 premières questions affichées.</div></div>'};
 
-/* ================= RENTABILITÉ (admin) =================
-   Journal par jour dans chaque profil (S.fin) : pubs vues (adv), ventes de packs en euros (pk), Bogas achetés (bg).
-   Saisies de l'admin dans son profil : S.fc (ventes et dépenses), paramètres S.fp (eCPM, commission). */
-var FCAT={pk:"Achat de Bogas (vente)",srv:"Serveurs",api:"API",rew:"Récompenses",mkt:"Marketing",com:"Commissions (manuel)"};
+/* ================= RENTABILITÉ (admin), module financier =================
+   Données réelles : journal par jour dans chaque profil (S.fin : pubs vues adv, ventes de packs pk en euros TTC, Bogas bg),
+   plus les lignes saisies par l'admin dans son profil (S.fc). Les simulations (S.fsim) sont séparées et ne modifient jamais l'historique. */
+var FCAT={pk:"Achat de Bogas (vente TTC)",sub:"Abonnements (vente TTC)",ref:"Remboursement (vente)",adr:"Revenu pub réel (rapport fournisseur)",srv:"Hébergement",api:"API",cl:"Claude",mkt:"Marketing",rew:"Récompenses tournois",jur:"Juridique",aud:"Audit sécurité",stor:"Apple et Google (comptes)",com:"Commissions (manuel)"};
+var FREV=["pk","sub","ref","adr"],FCOST=["srv","api","cl","mkt","rew","jur","aud","stor"];
+var FBUD={cl:600,inf:150,stor:120,rew:647.76,jur:300,aud:500,mkt:510};
+var FBN={cl:"Claude",inf:"Infra et API",stor:"Apple et Google",rew:"Récompenses tournois",jur:"Juridique",aud:"Audit sécurité",mkt:"Marketing (outils + diffusion, max)"};
 var FLB=null;
 function p2(n){return n<10?"0"+n:""+n}
 function dkey(t){var d=new Date(t||Date.now());return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
 function finRec(k,v,b){if(!S)return;S.fin=S.fin||{};var d=dkey(),o=S.fin[d]=S.fin[d]||{adv:0,pk:0,bg:0};if(k==="adv")o.adv++;else if(k==="pack"){o.pk+=(+v||0);o.bg+=(+b||0)}}
-function finPar(){var p=(S&&S.fp)||{};return{ecpm:p.ecpm!=null?+p.ecpm:5,comm:p.comm!=null?+p.comm:30}}
+function fnum(v,d){return v!=null&&v!==""&&!isNaN(+v)?+v:d}
+function finParOf(p){p=p||{};return{ecpm:fnum(p.ecpm,5),comm:fnum(p.comm,30),tva:fnum(p.tva,20),abo:fnum(p.abo,4.99),pack:fnum(p.pack,4.99),bud:p.bud||{}}}
+function finPar(){return finParOf(S&&S.fp)}
+function finBud(par){var b={};for(var k in FBUD)b[k]=fnum((par.bud||{})[k],FBUD[k]);return b}
 function finLoad(cb){if(!/^https?:/.test(location.protocol)){cb&&cb();return}try{fetch(SB+"?select=name,fin:data->fin,fc:data->fc,fp:data->fp",{cache:"no-store",headers:sbh()}).then(function(r){return r.json()}).then(function(l){if(Array.isArray(l))FLB=l;cb&&cb()}).catch(function(){cb&&cb()})}catch(e){cb&&cb()}}
 function finDays(){var days={},par=finPar(),srcF=[],srcC=(S&&S.fc)||[];
- if(FLB){FLB.forEach(function(x){if(x.name===CUR){srcF.push(S.fin||{})}else{srcF.push(x.fin||{})}if(x.name==="Kylian"&&CUR!=="Kylian"){srcC=x.fc||[];if(x.fp)par={ecpm:x.fp.ecpm!=null?+x.fp.ecpm:5,comm:x.fp.comm!=null?+x.fp.comm:30}}});if(!FLB.some(function(x){return x.name===CUR}))srcF.push((S&&S.fin)||{})}else srcF.push((S&&S.fin)||{});
- function D(d){return days[d]=days[d]||{adv:0,bg:0,pk:0,srv:0,api:0,rew:0,mkt:0,com:0}}
+ if(FLB){FLB.forEach(function(x){if(x.name===CUR)srcF.push(S.fin||{});else srcF.push(x.fin||{});if(x.name==="Kylian"&&CUR!=="Kylian"){srcC=x.fc||[];par=finParOf(x.fp)}});if(!FLB.some(function(x){return x.name===CUR}))srcF.push((S&&S.fin)||{})}else srcF.push((S&&S.fin)||{});
+ function D(d){return days[d]=days[d]||{adv:0,bg:0,pk:0,sub:0,subN:0,ref:0,adr:0,srv:0,api:0,cl:0,mkt:0,rew:0,com:0,jur:0,aud:0,stor:0}}
  srcF.forEach(function(f){for(var d in f){var o=D(d);o.adv+=f[d].adv||0;o.pk+=f[d].pk||0;o.bg+=f[d].bg||0}});
- srcC.forEach(function(e){var o=D(e.d);if(e.c==="pk"){o.pk+=+e.a||0;o.bg+=+e.b||0}else o[e.c]=(o[e.c]||0)+(+e.a||0)});
- for(var d in days){var o=days[d];o.adRev=o.adv*par.ecpm/1000;o.ca=o.pk+o.adRev;o.comAuto=o.pk*par.comm/100;o.dep=o.srv+o.api+o.rew+o.mkt+o.com+o.comAuto;o.net=o.ca-o.dep}
- return days}
-function finSum(days,pref){var t={adv:0,bg:0,pk:0,adRev:0,ca:0,srv:0,api:0,rew:0,mkt:0,com:0,comAuto:0,dep:0,net:0};for(var d in days){if(pref&&d.indexOf(pref)!==0)continue;for(var k in t)t[k]+=days[d][k]||0}t.roi=t.dep>0?t.net/t.dep*100:null;return t}
+ srcC.forEach(function(e){var o=D(e.d),a=+e.a||0;if(e.c==="pk"){o.pk+=a;o.bg+=+e.b||0}else if(e.c==="sub"){o.sub+=a;o.subN+=+e.b||0}else o[e.c]=(o[e.c]||0)+a});
+ for(var d in days){var o=days[d];o.adRev=o.adr>0?o.adr:o.adv*par.ecpm/1000;o.sales=o.pk+o.sub-o.ref;o.ca=o.sales+o.adRev;o.tva=o.sales-o.sales/(1+par.tva/100);o.comAuto=o.sales*par.comm/100;o.comTot=o.comAuto+o.com;o.dep=o.srv+o.api+o.cl+o.mkt+o.rew+o.jur+o.aud+o.stor;o.depAll=o.dep+o.comTot;o.rn=o.ca-o.tva-o.comTot;o.net=o.rn-o.dep}
+ days._par=par;return days}
+function finSum(days,pref){var t={adv:0,bg:0,pk:0,sub:0,subN:0,ref:0,adr:0,srv:0,api:0,cl:0,mkt:0,rew:0,com:0,jur:0,aud:0,stor:0,adRev:0,sales:0,ca:0,tva:0,comAuto:0,comTot:0,dep:0,depAll:0,rn:0,net:0};for(var d in days){if(d==="_par")continue;if(pref&&d.indexOf(pref)!==0)continue;for(var k in t)t[k]+=days[d][k]||0}t.roi=t.depAll>0?t.net/t.depAll*100:null;t.roiM=t.mkt>0?(t.rn-t.mkt)/t.mkt*100:null;return t}
 function eur(v){return(Math.round(v*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €"}
-function finAlert(days){if(!S)return;var m=finSum(days,dkey().slice(0,7)),hasData=m.ca>0||m.dep>0;if(!hasData)return;var pos=m.net>=0,prev=S.fal&&S.fal.pos;
+function nf(v){return Math.round(v).toLocaleString("fr-FR")}
+function finAlert(days){if(!S)return;var m=finSum(days,dkey().slice(0,7)),hasData=m.ca>0||m.depAll>0;if(!hasData)return;var pos=m.net>=0,prev=S.fal&&S.fal.pos;
  if(prev===undefined||prev===null){S.fal={pos:pos,h:(S.fal&&S.fal.h)||[]};save();return}
  if(pos!==prev){var msg=pos?"Whoga repasse au-dessus du seuil de rentabilité ("+eur(m.net)+" ce mois)":"Whoga retombe en déficit ("+eur(m.net)+" ce mois)";S.fal.pos=pos;S.fal.h=[{t:Date.now(),m:msg}].concat(S.fal.h||[]).slice(0,20);notif(msg);toast(msg);save()}}
 function pinHash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return""+h}
@@ -1304,30 +1311,43 @@ R.fin=function(){
  if(!S.apin)return top("Rentabilité")+'<div class="scr"><div class="panel flat"><b>Crée ton code admin</b><div class="mut" style="margin:6px 0 10px">4 chiffres minimum. Il protège cet écran sur ce téléphone.</div><div class="row"><input type="password" inputmode="numeric" id="pin" placeholder="Code"><button class="btn sm" data-a="finpin"><span>Valider</span></button></div></div></div>';
  if(!P.fok)return top("Rentabilité")+'<div class="scr"><div class="panel flat"><b>Code admin</b><div class="row" style="margin-top:10px"><input type="password" inputmode="numeric" id="pin" placeholder="Code"><button class="btn sm" data-a="finunlock"><span>Entrer</span></button></div></div></div>';
  if(!P._fl){P._fl=1;finLoad(function(){if(scr==="fin")render()})}
- var tab=P.tab||"mois",days=finDays();finAlert(days);var par=finPar(),now=new Date(),dk=dkey(),mk=dk.slice(0,7);
- var cur=tab==="jour"?finSum(days,dk):tab==="mois"?finSum(days,mk):finSum(days,"");
+ var tab=P.tab||"mois",days=finDays(),par=days._par,bud=finBud(par),dk=dkey(),mk=dk.slice(0,7);finAlert(days);
+ var cur=tab==="jour"?finSum(days,dk):tab==="mois"?finSum(days,mk):finSum(days,""),all=finSum(days,"");
  var lab=tab==="jour"?"Aujourd'hui":tab==="mois"?"Ce mois":"Saison 1 (total)";
- var seuil=cur.dep,ok=cur.net>=0,c=ok?"#1f9d55":"#d63a3a";
+ var ok=cur.net>=0,c=ok?"#1f9d55":"#d63a3a";
+ var ms=1/(1+par.tva/100)-par.comm/100;if(ms<=0.01)ms=0.01;
+ var m=cur.ca>0?(cur.rn/cur.ca):ms;if(m<=0.01)m=ms;
+ var seuil=cur.dep/m,reste=Math.max(0,seuil-cur.ca),need=Math.max(0,-cur.net);
+ var needBlock=need>0?'<div class="mut" style="margin-top:6px">Pour atteindre l\'équilibre (une seule source à la fois) :</div><div style="padding:3px 0">'+nf(Math.ceil(need/(par.abo*ms)))+' abonnements de plus ('+eur(par.abo)+')</div><div style="padding:3px 0">ou '+eur(need/ms)+' d\'achats de Bogas ('+nf(Math.ceil(need/ms/par.pack))+' packs à '+eur(par.pack)+')</div><div style="padding:3px 0">ou '+nf(Math.ceil(need/(par.ecpm/1000)))+' vues de pubs</div>':'<div style="padding:4px 0;color:#1f9d55"><b>Équilibre atteint sur la période.</b></div>';
  var tabs='<div class="row" style="margin-bottom:12px">'+[["jour","Jour"],["mois","Mois"],["saison","Saison"]].map(function(x){return'<button class="chip '+(tab===x[0]?"on":"")+'" data-a="tab" data-t="'+x[0]+'">'+x[1]+"</button>"}).join("")+"</div>";
- var rows=[],keys=Object.keys(days).sort().reverse();
+ var rows=[],keys=Object.keys(days).filter(function(k){return k!=="_par"}).sort().reverse();
  if(tab==="jour")rows=keys.slice(0,14).map(function(d){return[d,days[d]]});
- else{var by={};keys.forEach(function(d){var m=d.slice(0,7);by[m]=by[m]||{ca:0,dep:0,net:0};by[m].ca+=days[d].ca;by[m].dep+=days[d].dep;by[m].net+=days[d].net});var ms=Object.keys(by).sort().reverse();rows=tab==="mois"?ms.slice(0,12).map(function(m){return[m,by[m]]}):[["Saison 1",{ca:cur.ca,dep:cur.dep,net:cur.net}]]}
- var mx=1;rows.forEach(function(r){mx=Math.max(mx,r[1].ca,r[1].dep)});
- var series=rows.length?rows.map(function(r){var v=r[1];return'<div style="padding:8px 0"><div class="row sp"><span>'+r[0]+'</span><b style="color:'+(v.net>=0?"#1f9d55":"#d63a3a")+'">'+eur(v.net)+'</b></div><div class="xpb" style="height:7px;margin-top:4px"><i style="width:'+v.ca/mx*100+'%;background:#1f9d55"></i></div><div class="xpb" style="height:7px;margin-top:3px"><i style="width:'+v.dep/mx*100+'%;background:#d63a3a"></i></div><div class="mut">CA '+eur(v.ca)+" · Dépenses "+eur(v.dep)+"</div></div>"}).join(""):'<div class="mut">Aucune donnée pour le moment.</div>';
+ else{var by={};keys.forEach(function(d){var q=d.slice(0,7);by[q]=by[q]||{ca:0,depAll:0,net:0};by[q].ca+=days[d].ca;by[q].depAll+=days[d].depAll;by[q].net+=days[d].net});var mm=Object.keys(by).sort().reverse();rows=tab==="mois"?mm.slice(0,12).map(function(q){return[q,by[q]]}):[["Saison 1",{ca:cur.ca,depAll:cur.depAll,net:cur.net}]]}
+ var mx=1;rows.forEach(function(r){mx=Math.max(mx,r[1].ca,r[1].depAll)});
+ var series=rows.length?rows.map(function(r){var v=r[1];return'<div style="padding:8px 0"><div class="row sp"><span>'+r[0]+'</span><b style="color:'+(v.net>=0?"#1f9d55":"#d63a3a")+'">'+eur(v.net)+'</b></div><div class="xpb" style="height:7px;margin-top:4px"><i style="width:'+v.ca/mx*100+'%;background:#1f9d55"></i></div><div class="xpb" style="height:7px;margin-top:3px"><i style="width:'+v.depAll/mx*100+'%;background:#d63a3a"></i></div><div class="mut">CA '+eur(v.ca)+" · Dépenses "+eur(v.depAll)+"</div></div>"}).join(""):'<div class="mut">Aucune donnée pour le moment.</div>';
+ var spent={cl:all.cl,inf:all.srv+all.api,stor:all.stor,rew:all.rew,jur:all.jur,aud:all.aud,mkt:all.mkt},bT=0,sT=0;
+ var budRows=Object.keys(FBUD).map(function(k){bT+=bud[k];sT+=spent[k];var pc=bud[k]>0?spent[k]/bud[k]*100:0;return'<div style="padding:5px 0"><div class="row sp"><span>'+FBN[k]+'</span><b style="color:'+(pc>100?"#d63a3a":"inherit")+'">'+eur(spent[k])+" / "+eur(bud[k])+'</b></div><div class="xpb" style="height:6px;margin-top:3px"><i style="width:'+Math.min(100,pc)+'%;background:'+(pc>100?"#d63a3a":"#3b9bff")+'"></i></div></div>'}).join("")+'<div class="row sp" style="padding-top:6px"><b>Total dépenses réelles</b><b>'+eur(sT)+" / "+eur(bT)+"</b></div>";
  var al=(S.fal&&S.fal.h&&S.fal.h.length)?S.fal.h.map(function(a){return'<div style="padding:5px 0">'+fdate(a.t)+' · '+esc(a.m)+"</div>"}).join(""):'<div class="mut">Aucune alerte. Elle se déclenche quand le résultat du mois passe de positif à négatif, ou l\'inverse.</div>';
- var cats=["pk","srv","api","rew","mkt","com"].map(function(k){return'<option value="'+k+'">'+FCAT[k]+"</option>"}).join("");
- var list=(S.fc||[]).slice().reverse().slice(0,8).map(function(e){var i=S.fc.indexOf(e);return'<div class="row sp" style="padding:4px 0"><span>'+esc(e.d)+" · "+FCAT[e.c]+(e.n?" · "+esc(e.n):"")+'</span><span><b>'+eur(+e.a)+'</b> <button class="chip" data-a="findel" data-i="'+i+'">×</button></span></div>'}).join("");
+ var sim=S.fsim||{},sA=fnum(sim.abos,0),sB=fnum(sim.bogas,0),sP=fnum(sim.pubs,0),sD=fnum(sim.dep,Math.round(bT/3)),sSales=sA*par.abo+sB,sCa=sSales+sP*par.ecpm/1000,sRn=sCa-(sSales-sSales/(1+par.tva/100))-sSales*par.comm/100,sNet=sRn-sD;
+ var cats=FREV.concat(FCOST,["com"]).map(function(k){return'<option value="'+k+'">'+FCAT[k]+"</option>"}).join("");
+ var list=(S.fc||[]).slice().reverse().slice(0,8).map(function(e){var i=S.fc.indexOf(e);return'<div class="row sp" style="padding:4px 0"><span>'+esc(e.d)+" · "+(FCAT[e.c]||e.c)+(e.n?" · "+esc(e.n):"")+'</span><span><b>'+eur(+e.a)+'</b> <button class="chip" data-a="findel" data-i="'+i+'">×</button></span></div>'}).join("");
+ var bin=Object.keys(FBUD).map(function(k){return'<label class="mut">'+FBN[k]+'<input type="number" step="0.01" id="pb_'+k+'" value="'+bud[k]+'"></label>'}).join("");
  return top("Rentabilité")+'<div class="scr">'+tabs+
- '<div class="panel" style="border-color:'+c+'"><div class="row sp"><b>'+lab+'</b><span class="tag" style="background:'+c+';color:#fff">'+(ok?"Rentable":"Déficit")+'</span></div><div class="disp" style="font-size:26px;color:'+c+';margin-top:4px">'+eur(cur.net)+'</div><div class="mut">Résultat net · ROI '+(cur.roi===null?"n/a":Math.round(cur.roi)+" %")+'</div></div>'+
+ '<div class="note" style="margin-bottom:10px">Données réelles (transactions et dépenses enregistrées). Les simulations sont plus bas, séparées.</div>'+
+ '<div class="panel" style="border-color:'+c+'"><div class="row sp"><b>'+lab+'</b><span class="tag" style="background:'+c+';color:#fff">'+(ok?"Rentable":"Déficit")+'</span></div><div class="disp" style="font-size:26px;color:'+c+';margin-top:4px">'+eur(cur.net)+'</div><div class="mut">Résultat net · ROI '+(cur.roi===null?"n/a":Math.round(cur.roi)+" %")+' · ROI marketing '+(cur.roiM===null?"n/a":Math.round(cur.roiM)+" %")+'</div></div>'+
  '<div class="grid" style="margin-top:10px;grid-template-columns:1fr 1fr;gap:8px">'+
- kpi("Chiffre d'affaires",eur(cur.ca))+kpi("Seuil de rentabilité",eur(seuil),"CA à atteindre")+
- kpi("Achats de Bogas",eur(cur.pk),cur.bg+" Bogas")+kpi("Pubs vues",cur.adv,eur(cur.adRev)+" de revenu")+
- kpi("Dépenses",eur(cur.dep),"dont commissions "+eur(cur.com+cur.comAuto))+kpi("Serveurs · API",eur(cur.srv+cur.api))+
- kpi("Récompenses",eur(cur.rew))+kpi("Marketing",eur(cur.mkt))+"</div>"+
+ kpi("Chiffre d'affaires",eur(cur.ca),"ventes + pubs")+kpi("Revenus nets",eur(cur.rn),"après TVA et commissions")+
+ kpi("Abonnements",eur(cur.sub),cur.subN+" abonné"+(cur.subN>1?"s":""))+kpi("Achats de Bogas",eur(cur.pk),nf(cur.bg)+" Bogas")+
+ kpi("Pubs vues",nf(cur.adv),eur(cur.adRev)+" de revenu")+kpi("Remboursements",eur(cur.ref))+
+ kpi("Dépenses totales",eur(cur.depAll),"dont commissions "+eur(cur.comTot))+kpi("TVA",eur(cur.tva))+
+ kpi("Hébergement · API",eur(cur.srv+cur.api))+kpi("Claude",eur(cur.cl))+kpi("Récompenses",eur(cur.rew))+kpi("Marketing",eur(cur.mkt))+"</div>"+
+ sh("Seuil de rentabilité")+'<div class="panel flat"><div class="row sp"><span>Coûts fixes de la période</span><b>'+eur(cur.dep)+'</b></div><div class="row sp"><span>Seuil (CA à atteindre)</span><b>'+eur(seuil)+'</b></div><div class="row sp"><span>Montant restant avant rentabilité</span><b>'+eur(reste)+'</b></div>'+needBlock+'<div class="mut" style="margin-top:6px">Coûts variables : commissions et TVA, proportionnels aux ventes. Marge retenue : '+Math.round(m*100)+' % du CA.</div></div>'+
+ sh("Budget prévisionnel (3 mois)")+'<div class="panel flat">'+budRows+'<div class="mut">Dépenses réelles de toute la saison contre le budget du cahier des charges, modifiable plus bas.</div></div>'+
  sh("Évolution")+'<div class="panel flat">'+series+'<div class="mut">Vert : CA · Rouge : dépenses.</div></div>'+
  sh("Alertes")+'<div class="panel flat">'+al+'</div>'+
- sh("Ajouter une ligne")+'<div class="panel flat finf"><div class="stack"><select id="fc">'+cats+'</select><div class="row"><input type="number" step="0.01" id="fa" placeholder="Montant en €"><input type="number" id="fb" placeholder="Bogas (ventes)"></div><div class="row"><input type="date" id="fd" value="'+dk+'"><input type="text" id="fn" placeholder="Note"></div>'+btn("Enregistrer",'data-a="finadd"')+'</div>'+list+'</div>'+
- sh("Paramètres")+'<div class="panel flat finf"><div class="row"><label class="mut" style="flex:1">eCPM pub (€ pour 1000 vues)<input type="number" step="0.1" id="pe" value="'+par.ecpm+'"></label><label class="mut" style="flex:1">Commission boutique (%)<input type="number" step="1" id="pc" value="'+par.comm+'"></label></div>'+btn("Enregistrer les paramètres",'data-a="finpar"',"sec")+'<div class="mut" style="margin-top:8px">Les pubs sont comptées automatiquement par joueur. Les ventes de Bogas, serveurs, API, récompenses et marketing se saisissent ici, tant qu\'il n\'y a pas de paiement réel branché. Résultat net = CA moins dépenses. L\'alerte se vérifie à l\'ouverture de cet écran.</div></div></div>'};
+ sh("Simulation mensuelle (hypothèses)")+'<div class="panel flat finf"><span class="tag" style="margin-bottom:8px">Simulation, pas des données réelles</span><div class="row"><label class="mut">Abonnés<input type="number" id="sa" value="'+sA+'"></label><label class="mut">Achats Bogas (€/mois)<input type="number" id="sb" value="'+sB+'"></label></div><div class="row"><label class="mut">Vues de pubs/mois<input type="number" id="sp" value="'+sP+'"></label><label class="mut">Dépenses (€/mois)<input type="number" id="sd" value="'+sD+'"></label></div>'+btn("Enregistrer la simulation",'data-a="finsim"',"sec")+'<div class="row sp" style="padding-top:8px"><span>CA simulé</span><b>'+eur(sCa)+'</b></div><div class="row sp"><span>Résultat net simulé</span><b style="color:'+(sNet>=0?"#1f9d55":"#d63a3a")+'">'+eur(sNet)+'</b></div><div class="mut">Modifier ces hypothèses ne change jamais l\'historique réel.</div></div>'+
+ sh("Ajouter une ligne réelle")+'<div class="panel flat finf"><div class="stack"><select id="fc">'+cats+'</select><div class="row"><input type="number" step="0.01" id="fa" placeholder="Montant en €"><input type="number" id="fb" placeholder="Bogas ou abonnés"></div><div class="row"><input type="date" id="fd" value="'+dk+'"><input type="text" id="fn" placeholder="Note"></div>'+btn("Enregistrer",'data-a="finadd"')+'</div>'+list+'<div class="mut" style="margin-top:6px">Ventes en TTC. Un remboursement se saisit à part. Le revenu pub réel d\'un jour remplace l\'estimation de ce jour.</div></div>'+
+ sh("Paramètres")+'<div class="panel flat finf"><div class="row"><label class="mut">eCPM pub (€/1000 vues)<input type="number" step="0.1" id="pe" value="'+par.ecpm+'"></label><label class="mut">Commission boutique (%)<input type="number" step="1" id="pc" value="'+par.comm+'"></label></div><div class="row"><label class="mut">TVA sur les ventes (%)<input type="number" step="0.1" id="pt" value="'+par.tva+'"></label><label class="mut">Prix abonnement (€)<input type="number" step="0.01" id="pa" value="'+par.abo+'"></label></div><div class="row"><label class="mut">Prix moyen d\'un pack (€)<input type="number" step="0.01" id="pk" value="'+par.pack+'"></label></div><div class="mut" style="margin:8px 0 4px">Budget prévisionnel</div><div class="row" style="flex-wrap:wrap">'+bin+'</div>'+btn("Enregistrer les paramètres",'data-a="finpar"',"sec")+'<div class="mut" style="margin-top:8px">Les pubs sont comptées automatiquement par joueur, estimées avec l\'eCPM. Résultat net = CA moins TVA, commissions et dépenses. L\'alerte se vérifie à l\'ouverture de cet écran. Les ventes et dépenses se saisissent ici tant qu\'aucun paiement réel n\'est branché.</div></div></div>'};
 
 /* ---------- RENDU ---------- */
 function mount3d(){var W=window.W3D;if(!W)return;var h=null,m="home",a=arenaOf(S.cp).i,mood="happy";
@@ -1614,9 +1634,10 @@ document.addEventListener("click",function(e){
  case"reset":if(!P.cf){P.cf=true;render()}else{S=def();S.user=CUR;S.pseudo=CUR;S.eq.skin=PSK[CUR]||"cream";save();stack=[];go("home",{},false)}break;
  case"finpin":{var pv=val("pin");if(!pv||pv.length<4){toast("4 chiffres minimum.");break}S.apin=pinHash(pv);save();P.fok=true;render();break}
  case"finunlock":{if(pinHash(val("pin")||"")===S.apin){P.fok=true;render()}else toast("Code incorrect.");break}
- case"finadd":{var fa=parseFloat(val("fa"));if(!(fa>=0)||val("fa")===""){toast("Montant manquant.");break}var fe={d:val("fd")||dkey(),c:val("fc"),a:fa,n:val("fn")||""};if(fe.c==="pk")fe.b=parseInt(val("fb"))||0;S.fc=S.fc||[];S.fc.push(fe);save();toast("Ligne enregistrée");render();break}
+ case"finadd":{var fa=parseFloat(val("fa"));if(!(fa>=0)||val("fa")===""){toast("Montant manquant.");break}var fe={d:val("fd")||dkey(),c:val("fc"),a:fa,n:val("fn")||""};if(fe.c==="pk"||fe.c==="sub")fe.b=parseInt(val("fb"))||0;S.fc=S.fc||[];S.fc.push(fe);save();toast("Ligne enregistrée");render();break}
  case"findel":{S.fc.splice(+d("i"),1);save();render();break}
- case"finpar":{S.fp={ecpm:parseFloat(val("pe"))||0,comm:parseFloat(val("pc"))||0};save();toast("Paramètres enregistrés");render();break}
+ case"finpar":{var bd={};for(var bk in FBUD)bd[bk]=parseFloat(val("pb_"+bk))||0;S.fp={ecpm:parseFloat(val("pe"))||0,comm:parseFloat(val("pc"))||0,tva:parseFloat(val("pt"))||0,abo:parseFloat(val("pa"))||0,pack:parseFloat(val("pk"))||0,bud:bd};save();toast("Paramètres enregistrés");render();break}
+ case"finsim":{S.fsim={abos:parseFloat(val("sa"))||0,bogas:parseFloat(val("sb"))||0,pubs:parseFloat(val("sp"))||0,dep:parseFloat(val("sd"))||0};save();render();break}
  case"addm":{var nm=val("nm");if(nm){S.customMangas.push(nm);save();toast("Manga ajouté");render()}break}
  case"qs":S.qstatus[d("id")]=d("v");save();render();break;
  }

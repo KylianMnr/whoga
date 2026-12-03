@@ -764,6 +764,7 @@ body:not(.wall):not(.ing) #app{position:relative;z-index:1}
 .rs{gap:8px!important}.rs .disp.h2{font-size:22px}.rs .panel.wide{padding:10px 14px}
 .rs .xpb.big{height:20px}.rs .stat{gap:8px}.rs .stat b{font-size:22px}.rs .stat>div{padding:8px 6px}
 .rs .stack{gap:8px}.rs .btn{padding-top:12px;padding-bottom:12px}
+.abs.off{filter:grayscale(1);opacity:.6;cursor:default;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1003,7 +1004,7 @@ function modeCards(){var tn=WCFG.tours[0];
  function card(a,c,k,t,sub,tag){return'<button class="mcard" '+a+' style="--c1:'+c[0]+';--c2:'+c[1]+'"><span class="mk">'+k+'</span><span class="mt2"><b class="disp outl">'+t+'</b><small>'+sub+'</small></span>'+(tag?'<span class="mtag">'+tag+'</span>':"")+'</button>'}
  return'<div class="mcl">'+
  card('data-a="rankplay"',["#e0503c","#a82a1d"],"戦","Jouer en classé","Un adversaire, des trophées à gagner.",ic("cupf")+S.cp)+
- card('data-a="go" data-s="tour"',["#d9a93a","#a8791a"],"祭","Tournois",tn?esc(tn.n)+" · "+tn.p+" participants · "+tn.st:"Aucun tournoi planifié pour l'instant.",tn?"Ouvert":"Bientôt")+
+ card('data-a="go" data-s="tour"',["#b4b4b4","#8e8e8e"],"祭","Tournois",tn?esc(tn.n)+" · "+tn.p+" participants · "+tn.st:"Aucun tournoi planifié pour l'instant.",tn?"Ouvert":"Bientôt")+
  card('data-a="go" data-s="solo"',["#3a63b8","#243f85"],"個","Solo","Entraîne-toi, gagne de l'XP et des Bogas.","XP · "+ic("boga")+" Bogas")+
  card('data-a="tabnav" data-s="friends"',["#2f9a66","#1c6d47"],"友","Duel amical","Défie un ami sur les mêmes questions. XP seulement.",FR.n?FR.n+" à traiter":"Amis")+'</div>'}
 R.home=function(){frPoll();resetDaily();var ar=arenaOf(S.cp),nx=ARENAS[ar.i+1],d=S.daily,rd=d.games>=2&&!d.claimed,tn=WCFG.tours[0];
@@ -1016,7 +1017,7 @@ R.home=function(){frPoll();resetDaily();var ar=arenaOf(S.cp),nx=ARENAS[ar.i+1],d
  '<div class="slots hs">'+S.chests.map(slotHtml).join("")+"</div>"+
  '<div class="abar"><button class="abs" data-a="go" data-s="solo" style="--c1:#3a63b8;--c2:#243f85"><span class="k">個</span><b class="outl">Solo</b></button>'+
  '<button class="abig" data-a="rankplay"><b class="disp">Jouer en classé</b><small>'+ic("cupf")+" Gagne des trophées</small></button>"+
- '<button class="abs" data-a="go" data-s="tour" style="--c1:#d9a93a;--c2:#a8791a"><span class="k">祭</span><b class="outl">Tournois</b>'+(tn?'<i class="nb">!</i>':"")+"</button></div>"+
+ '<button class="abs off" disabled aria-disabled="true" style="--c1:#b4b4b4;--c2:#8e8e8e"><span class="k">祭</span><b class="outl">Tournois</b><small style="display:block;font:700 10px Nunito,sans-serif">Bientôt</small></button></div>'+
  "</div>"};
 R._coll=function(mini){var base=31240,goal=50000,cur=base+S.contrib;var pct=Math.min(100,cur/goal*100);
  return'<button class="panel" data-a="go" data-s="coll"><div class="row sp"><b>Étape 1 : le Mont des Quiz</b><span class="tag">'+cur.toLocaleString("fr-FR")+" / "+goal.toLocaleString("fr-FR")+'</span></div><div class="xpb" style="height:10px;margin-top:10px"><i style="width:'+pct+'%"></i></div>'+(mini?'<div class="mut" style="margin-top:8px">Ta contribution : '+S.contrib+" bonnes réponses</div>":"")+"</button>"};
@@ -1028,7 +1029,7 @@ R.pick=function(){var ar=arenaOf(S.cp);
  return hud()+'<div class="scr">'+sh("Choisis ton mode")+'<div class="mcl">'+
  card('data-a="rankplay"',["#e0503c","#a82a1d"],"戦","Classement","Mix de tous les mangas, contre un adversaire. Tu gagnes ou perds des trophées.",ic("cupf")+S.cp+" · "+ar.lv)+
  card('data-a="go" data-s="solo"',["#3a63b8","#243f85"],"個","Solo","Tu choisis tes univers et la difficulté. Pas de trophées.","XP et Bogas")+
- card('data-a="go" data-s="tour"',["#d9a93a","#a8791a"],"祭","Tournois","Compétitions ouvertes à tous.","")+
+ card('data-a="go" data-s="tour"',["#b4b4b4","#8e8e8e"],"祭","Tournois","Compétitions ouvertes à tous.","")+
  '</div><div class="note" style="margin-top:14px">En Classement, plus ton arène est haute, plus les questions deviennent pointues : des héros connus de tous aux détails que seuls les vrais fans maîtrisent.</div></div>'};
 R.solo=function(){var fav=S.favs,sel=P.sel||[],df=P.df==null?0:P.df;
  var l=mangas().slice().sort(function(a,b){return(fav.indexOf(b.id)>=0)-(fav.indexOf(a.id)>=0)});
@@ -1263,7 +1264,7 @@ R.pick=function(){frPoll();var ar=arenaOf(S.cp),tn=WCFG.tours[0];
  card('data-a="rankplay"',["#d8402f","#a82a1d"],"戦","Duel classé","Affronte un autre joueur dans un duel manga. Gagne des trophées pour progresser dans les arènes et monter au classement.",ic("cupf")+S.cp+" · "+ar.lv)+
  card('data-a="go" data-s="friends"',["#2f9a66","#1c6d47"],"友","Duel amical","Défie un ami sur les mêmes questions. Pas de trophées, seulement de l'XP.",FR.n?FR.n+" à traiter":"Amis")+
  card('data-a="go" data-s="solo"',["#3a63b8","#243f85"],"個","Solo","Entraîne tes connaissances manga, améliore ton niveau et gagne des récompenses.","XP · "+ic("boga")+" Bogas")+
- card('data-a="go" data-s="tour"',["#d9a93a","#a8791a"],"祭","Tournois",tn?esc(tn.n)+" · "+tn.p+" participants · "+tn.st:"Aucun tournoi planifié pour l'instant. Les inscriptions et récompenses s'afficheront ici.",tn?"Ouvert":"Bientôt")+
+ card('data-a="go" data-s="tour"',["#b4b4b4","#8e8e8e"],"祭","Tournois",tn?esc(tn.n)+" · "+tn.p+" participants · "+tn.st:"Aucun tournoi planifié pour l'instant. Les inscriptions et récompenses s'afficheront ici.",tn?"Ouvert":"Bientôt")+
  '</div><div class="note" style="margin-top:14px">En Duel classé, plus ton arène est haute, plus les questions deviennent pointues : des héros connus de tous aux détails que seuls les vrais fans maîtrisent. Le classement général est dans l\'onglet Arènes.</div></div>'};
 R.rankinfo=function(){var ar=arenaOf(S.cp),nx=ARENAS[ar.i+1],st=S.st,pc=st.ans?Math.round(st.ok/st.ans*100)+"%":"-",wr=st.wins+st.losses?Math.round(st.wins/(st.wins+st.losses)*100)+"%":"-",rk=RANKS[gradeIdx()];
  var pr=nx?Math.max(3,Math.min(100,Math.round((S.cp-ar.min)/(nx.min-ar.min)*100))):100;

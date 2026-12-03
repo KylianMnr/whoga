@@ -820,6 +820,8 @@ body:not(.ing) .grid{gap:10px}
 .skd{display:block;font-size:11px;color:var(--mut);font-weight:700;line-height:1.2;margin:2px 0 4px}
 .sklk{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:900;color:var(--ink)}.sklk .ic{width:15px;height:15px}
 .finf input,.finf select{width:100%;min-width:0;box-sizing:border-box;font-size:14px}.finf .row{gap:8px}.finf .row>*{flex:1 1 0;min-width:0}.finf .chip{flex:0 0 auto;padding:2px 8px}.finf label{display:block}
+.lby .lbr{display:flex;gap:14px;align-items:center;justify-content:center;margin:18px 0}.lby .lbp{text-align:center}.lby .lbp.off{opacity:.55}.lby .lbv{font-size:28px}.lby .lbc{font-size:80px;margin:8px 0}.lby .rdy{display:block;font-size:12px;margin-top:2px}
+.lba{display:grid;place-items:center;width:104px;height:104px;border:3px solid var(--ink);border-radius:50%;background:#fff;overflow:hidden;margin:0 auto 6px}.lby{background:rgba(255,251,240,.95);border:3px solid var(--ink);border-radius:10px;margin:14px;padding:18px 12px;box-shadow:3px 3px 0 var(--ink)}
 </style>
 </head>
 <body>
@@ -1164,12 +1166,13 @@ function answer(idx){
 }
 var T={next:1150,fx:1,ovDelay:1700};
 function finishGame(){
- clearInterval(Z.timer);var z=Z,n=z.qs.length,pre={lv:S.level,xp:S.xp,cp:S.cp},arPre=arenaOf(S.cp).i,res={mode:z.mode,manga:z.manga,score:z.score,ok:z.ok,n:n,best:z.best,tid:z.tid,xp:0,bogas:0,cp:0,win:null,opp:null,pre:pre,chest:null,review:z.qs.map(function(c,i){return{q:c.q,ok:z.res[i]===1}})};
+ clearInterval(Z.timer);if(Z.mode==="friend"&&Z.cfg.live&&!Z.cfg.dn){if(!Z.cfg.snt){Z.cfg.snt=1;frSend(Z.cfg,Z.score)}liveWait(Z);return}
+ var z=Z,n=z.qs.length,pre={lv:S.level,xp:S.xp,cp:S.cp},arPre=arenaOf(S.cp).i,res={mode:z.mode,manga:z.manga,score:z.score,ok:z.ok,n:n,best:z.best,tid:z.tid,xp:0,bogas:0,cp:0,win:null,opp:null,pre:pre,chest:null,review:z.qs.map(function(c,i){return{q:c.q,ok:z.res[i]===1}})};
  S.st.games++;resetDaily();S.daily.games++;
  var xp=z.ok*CFG.xp.correct+CFG.xp.finish,bg=Math.floor(z.ok/2)*CFG.bogas.perTwo;
  if(z.ok===n){xp+=CFG.xp.perfect;bg+=CFG.bogas.perfect}
  if(z.mode==="duel"){var win=z.score>z.oppScore;res.win=win;res.opp={name:z.opp.name,score:z.oppScore};var cp0=S.cp;S.cp=Math.max(0,S.cp+(win?CFG.cp.win:CFG.cp.lose));res.cp=S.cp-cp0;res.cpFloor=!win&&res.cp===0;if(win){S.st.wins++;xp+=CFG.xp.duelWin}else S.st.losses++}
- else if(z.mode==="friend"){var os=z.cfg.oppScore;res.fr=z.cfg.role;if(z.cfg.role==="b"){res.opp={name:z.cfg.oppName,score:os};var fw=z.score>os?true:z.score<os?false:null;res.win=fw;if(fw)xp+=CFG.xp.duelWin;else if(fw===false)S.st.losses++;if(fw)S.st.wins++}else{res.wait=true;res.opp={name:z.cfg.oppName,score:null}}frSend(z.cfg,z.score)}
+ else if(z.mode==="friend"){var os=z.cfg.oppScore;res.fr=z.cfg.role;if(z.cfg.role==="b"||(z.cfg.live&&os!=null)){res.opp={name:z.cfg.oppName,score:os};var fw=z.score>os?true:z.score<os?false:null;res.win=fw;if(fw)xp+=CFG.xp.duelWin;else if(fw===false)S.st.losses++;if(fw)S.st.wins++}else{res.wait=true;res.opp={name:z.cfg.oppName,score:null}}if(!z.cfg.live)frSend(z.cfg,z.score)}
  else if(z.tid){S.tour.score[z.tid]=z.score;var field=[];for(var i=0;i<63;i++)field.push(Math.round(600+Math.random()*700));var pos=1+field.filter(function(f){return f>z.score}).length;res.tpos=pos;res.tn=64}
  else{S.st.solo++;S.soloCount++}
  if(z.best>S.st.best)S.st.best=z.best;if(z.mode!=="friend"){res.route=routeAdd(z.mode==="duel"?"duel":z.tid?"tour":"solo");seasonRec(res.win===true)}
@@ -1269,7 +1272,7 @@ R.coll=function(){return top("Progression collective")+'<div class="scr"><div cl
 R.notif=function(){if(S.unread){S.unread=0;save()}var l=S.notif.length?S.notif:[{t:"Bienvenue sur Whoga. Le premier tournoi est ouvert.",at:Date.now()}];
  return top("Notifications")+'<div class="scr"><div class="panel flat" style="padding:0">'+l.map(function(n){return'<div class="lb"><div style="flex:1">'+esc(n.t)+'<div class="mut">'+fdate(n.at)+"</div></div></div>"}).join("")+"</div></div>"};
 function sw(k,l){return'<div class="row sp" style="padding:12px 0;border-bottom:1px solid var(--line)"><span>'+l+'</span><button class="sw '+(S[k]?"on":"")+'" data-a="sw" data-k="'+k+'" aria-label="'+l+'"></button></div>'}
-R.set=function(){return top("Paramètres")+'<div class="scr"><div class="panel flat">'+sw("mus","Musique")+sw("snd","Sons")+sw("vib","Vibrations")+'<div class="row sp" style="padding:12px 0"><span>Langue</span><span class="mut">Français</span></div></div>'+sh("Compte")+'<div class="stack">'+btn("Espace admin (maquette)",'data-a="go" data-s="admin"',"sec")+(CUR==="Kylian"?btn("Rentabilité (admin)",'data-a="go" data-s="fin"',"sec"):"")+btn("Changer de profil",'data-a="logout"',"sec")+btn(P.cf?"Confirmer : tout effacer":"Réinitialiser le prototype",'data-a="reset"',"sec")+'</div><div class="note" style="margin-top:16px">Pour installer Whoga : sur iPhone, Partager puis « Sur l\'écran d\'accueil ». Sur Android, menu du navigateur puis « Installer l\'application ».</div></div>'};
+R.set=function(){return top("Paramètres")+'<div class="scr"><div class="panel flat">'+sw("mus","Musique")+sw("snd","Sons")+sw("vib","Vibrations")+'<div class="row sp" style="padding:12px 0"><span>Langue</span><span class="mut">Français</span></div></div>'+sh("Compte")+'<div class="stack">'+btn("Espace admin (maquette)",'data-a="go" data-s="admin"',"sec")+btn("Rentabilité",'data-a="go" data-s="fin"',"sec")+btn("Changer de profil",'data-a="logout"',"sec")+btn(P.cf?"Confirmer : tout effacer":"Réinitialiser le prototype",'data-a="reset"',"sec")+'</div><div class="note" style="margin-top:16px">Pour installer Whoga : sur iPhone, Partager puis « Sur l\'écran d\'accueil ». Sur Android, menu du navigateur puis « Installer l\'application ».</div></div>'};
 R.admin=function(){var tab=P.tab||"q";var pend=QS.filter(function(q){return(S.qstatus[q.id]||"a")==="a"}).length;
  return top("Admin (maquette)")+'<div class="scr"><div class="note">Maquette de l\'espace d\'administration. Dans la V1 réelle : application web séparée, accès par rôles.</div><div class="stat" style="margin:12px 0"><div><b>'+QS.length+"</b><span>Questions</span></div><div><b>"+pend+"</b><span>À valider</span></div><div><b>"+mangas().length+"</b><span>Mangas</span></div><div><b>1</b><span>Joueur (local)</span></div></div>"+
  sh("Ajouter un manga")+'<div class="row"><input type="text" id="nm" placeholder="Nom du manga"><button class="btn sm" data-a="addm"><span>Ajouter</span></button></div><div class="mut" style="margin-top:6px">Un manga ajouté apparaît tout de suite dans le choix, sans reconstruire l\'application.</div>'+
@@ -1291,8 +1294,8 @@ function finParOf(p){p=p||{};return{ecpm:fnum(p.ecpm,5),comm:fnum(p.comm,30),tva
 function finPar(){return finParOf(S&&S.fp)}
 function finBud(par){var b={};for(var k in FBUD)b[k]=fnum((par.bud||{})[k],FBUD[k]);return b}
 function finLoad(cb){if(!/^https?:/.test(location.protocol)){cb&&cb();return}try{fetch(SB+"?select=name,fin:data->fin,fc:data->fc,fp:data->fp",{cache:"no-store",headers:sbh()}).then(function(r){return r.json()}).then(function(l){if(Array.isArray(l))FLB=l;cb&&cb()}).catch(function(){cb&&cb()})}catch(e){cb&&cb()}}
-function finDays(){var days={},par=finPar(),srcF=[],srcC=(S&&S.fc)||[];
- if(FLB){FLB.forEach(function(x){if(x.name===CUR)srcF.push(S.fin||{});else srcF.push(x.fin||{});if(x.name==="Kylian"&&CUR!=="Kylian"){srcC=x.fc||[];par=finParOf(x.fp)}});if(!FLB.some(function(x){return x.name===CUR}))srcF.push((S&&S.fin)||{})}else srcF.push((S&&S.fin)||{});
+function finDays(){var days={},par=finPar(),srcF=[],srcC=[],pu=-1,seen=false;
+ if(FLB){FLB.forEach(function(x){var mine=x.name===CUR;if(mine)seen=true;srcF.push(mine?(S.fin||{}):(x.fin||{}));(mine?(S.fc||[]):(x.fc||[])).forEach(function(e){srcC.push(e)});var fp=mine?S.fp:x.fp;if(fp&&(fp.u||0)>pu){pu=fp.u||0;par=finParOf(fp)}});if(!seen){srcF.push((S&&S.fin)||{});((S&&S.fc)||[]).forEach(function(e){srcC.push(e)})}}else{srcF.push((S&&S.fin)||{});srcC=(S&&S.fc)||[]}
  function D(d){return days[d]=days[d]||{adv:0,bg:0,pk:0,sub:0,subN:0,ref:0,adr:0,srv:0,api:0,cl:0,mkt:0,rew:0,com:0,jur:0,aud:0,stor:0}}
  srcF.forEach(function(f){for(var d in f){var o=D(d);o.adv+=f[d].adv||0;o.pk+=f[d].pk||0;o.bg+=f[d].bg||0}});
  srcC.forEach(function(e){var o=D(e.d),a=+e.a||0;if(e.c==="pk"){o.pk+=a;o.bg+=+e.b||0}else if(e.c==="sub"){o.sub+=a;o.subN+=+e.b||0}else o[e.c]=(o[e.c]||0)+a});
@@ -1307,7 +1310,6 @@ function finAlert(days){if(!S)return;var m=finSum(days,dkey().slice(0,7)),hasDat
 function pinHash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return""+h}
 function kpi(l,v,s,c){return'<div class="panel flat" style="padding:10px"><div class="mut">'+l+'</div><b class="disp" style="font-size:18px;'+(c?"color:"+c:"")+'">'+v+"</b>"+(s?'<div class="mut">'+s+"</div>":"")+"</div>"}
 R.fin=function(){
- if(CUR!=="Kylian")return top("Rentabilité")+'<div class="scr"><div class="note">Accès réservé à l\'administration.</div></div>';
  if(!S.apin)return top("Rentabilité")+'<div class="scr"><div class="panel flat"><b>Crée ton code admin</b><div class="mut" style="margin:6px 0 10px">4 chiffres minimum. Il protège cet écran sur ce téléphone.</div><div class="row"><input type="password" inputmode="numeric" id="pin" placeholder="Code"><button class="btn sm" data-a="finpin"><span>Valider</span></button></div></div></div>';
  if(!P.fok)return top("Rentabilité")+'<div class="scr"><div class="panel flat"><b>Code admin</b><div class="row" style="margin-top:10px"><input type="password" inputmode="numeric" id="pin" placeholder="Code"><button class="btn sm" data-a="finunlock"><span>Entrer</span></button></div></div></div>';
  if(!P._fl){P._fl=1;finLoad(function(){if(scr==="fin")render()})}
@@ -1493,16 +1495,40 @@ R.srew=function(){var S1=WCFG.season,sn=(S.sn&&S.sn[S1.id])||{games:0,wins:0},g=
 var SBR="https://alxbcivaceijdrtxszgg.supabase.co/rest/v1/",FR={fr:[],inR:[],outR:[],toPlay:[],wait:[],done:[],n:0,ok:null,sig:""},FRT=0;
 function sbq(path,o){o=o||{};if(typeof fetch!=="function")return Promise.reject(new Error("nofetch"));return fetch(SBR+path,{method:o.m||"GET",headers:sbh(o.h),body:o.b?JSON.stringify(o.b):undefined,cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.status===204?null:r.text().then(function(t){return t?JSON.parse(t):null})})}
 function frLoad(cb,force){if(!remoteOn()){FR.ok=false;cb&&cb();return}var n=CUR;
- Promise.all([sbq("whoga_friends?or=(a.eq."+n+",b.eq."+n+")&select=a,b,st,at"),sbq("whoga_challenges?or=(a.eq."+n+",b.eq."+n+")&select=id,a,b,sa,sb,at&order=at.desc&limit=40")]).then(function(r){if(CUR!==n)return;FR.ok=true;
+ Promise.all([sbq("whoga_friends?or=(a.eq."+n+",b.eq."+n+")&select=a,b,st,at"),sbq("whoga_challenges?or=(a.eq."+n+",b.eq."+n+")&select=id,a,b,sa,sb,at,st&order=at.desc&limit=40")]).then(function(r){if(CUR!==n)return;FR.ok=true;
   var f=r[0]||[],c=r[1]||[];
   FR.fr=f.filter(function(x){return x.st==="ok"}).map(function(x){return x.a===n?x.b:x.a});
   FR.inR=f.filter(function(x){return x.st==="pending"&&x.b===n}).map(function(x){return x.a});
   FR.outR=f.filter(function(x){return x.st==="pending"&&x.a===n}).map(function(x){return x.b});
-  FR.toPlay=c.filter(function(x){return x.b===n&&x.sb==null&&x.sa!=null});
-  FR.wait=c.filter(function(x){return x.a===n&&x.sb==null&&x.sa!=null});c.filter(function(x){return x.a===n&&x.sa==null&&Date.now()-x.at>600000}).forEach(function(x){sbq("whoga_challenges?id=eq."+x.id,{m:"DELETE"}).catch(function(){})});
+  FR.toPlay=c.filter(function(x){return x.b===n&&x.sb==null&&x.sa!=null&&(!x.st||x.st==="as")});
+  FR.wait=c.filter(function(x){return x.a===n&&x.sb==null&&x.sa!=null&&(!x.st||x.st==="as")});c.filter(function(x){return x.a===n&&x.sa==null&&Date.now()-x.at>600000}).forEach(function(x){sbq("whoga_challenges?id=eq."+x.id,{m:"DELETE"}).catch(function(){})});
   FR.done=c.filter(function(x){return x.sa!=null&&x.sb!=null});
   FR.n=FR.inR.length+FR.toPlay.length;
   var sig=JSON.stringify([FR.fr,FR.inR,FR.outR,FR.toPlay.length,FR.wait.length,FR.done.length]);var ch=sig!==FR.sig||force;FR.sig=sig;if(ch&&cb)cb()}).catch(function(){FR.ok=false;cb&&cb()})}
+/* ---- Duel amical en direct : invitation, confirmation, salle d'attente ---- */
+var LIVE=null,LINV=null,LT=null;
+function lobbyLoop(){clearInterval(LT);LT=setInterval(function(){if(!LIVE||scr!=="lobby"){clearInterval(LT);return}
+ var L=LIVE,now=Date.now();
+ if(L.go){var sc=Math.ceil((L.go-now)/1000),el=document.getElementById("lcd");if(el)el.textContent=sc>0?sc:"GO";
+  if(now>=L.go){clearInterval(LT);var cfg={cid:L.id,role:L.role,qs:L.qs,oppName:L.opp,live:true};LIVE=null;P.tid=null;startGame("friend","mix",cfg)}return}
+ if(now-L.t>=1500&&!L.busy){L.busy=1;L.t=now;sbq("whoga_challenges?id=eq."+L.id+"&select=st,go").then(function(r){L.busy=0;if(LIVE!==L)return;var c=r&&r[0],n2=Date.now();if(!c)return;
+   if(c.st==="acc"&&c.go){L.go=Math.min(Math.max(c.go,n2+1500),n2+7000);if(scr==="lobby")render()}
+   else if(c.st==="no"){toast(L.opp+" a refusé le duel");LIVE=null;go("friends",{},false)}
+   else if(c.st==="x"){LIVE=null;go("friends",{},false)}}).catch(function(){L.busy=0})}
+ if(!L.go&&!L.late&&now-L.t0>45000){L.late=1;if(scr==="lobby")render()}
+},250)}
+R.lobby=function(){var L=LIVE;if(!L)return top("Duel amical")+'<div class="scr cen"><div class="note">Aucun duel en cours.</div>'+btn("Retour",'data-a="go" data-s="friends"')+"</div>";
+ var rd=!!L.go;
+ return'<div class="scr cen lby"><div class="mut">DUEL AMICAL</div><div class="lbr"><div class="lbp"><span class="lba">'+frAv(CUR,104)+'</span><b class="disp">'+esc(CUR)+'</b><small class="rdy">Prêt</small></div><b class="disp lbv">VS</b><div class="lbp'+(rd?"":" off")+'"><span class="lba">'+frAv(L.opp,104)+'</span><b class="disp">'+esc(L.opp)+'</b><small class="rdy">'+(rd?"Prêt":"En attente...")+"</small></div></div>"+
+ (rd?'<div class="disp lbc" id="lcd">'+Math.max(1,Math.ceil((L.go-Date.now())/1000))+'</div><div class="mut">Les deux joueurs sont prêts. Mêmes questions, en même temps.</div>':
+ '<div class="mut lbw">Invitation envoyée à '+esc(L.opp)+'. Il doit accepter pour lancer le duel.</div>'+(L.late?'<div class="panel flat" style="margin-top:14px"><div>'+esc(L.opp)+" ne répond pas.</div><div class=\"stack\" style=\"margin-top:8px\">"+btn("Jouer en différé",'data-a="llate"')+"</div></div>":"")+'<div style="margin-top:16px">'+btn("Annuler",'data-a="lcancel"',"sec")+"</div>")+"</div>"};
+function showInvite(c){ov.innerHTML='<div class="box"><div class="tag red">DUEL AMICAL</div><div class="panel" style="margin:14px 0;padding:22px 14px"><div class="lba">'+frAv(c.a,104)+'</div><div class="disp h2" style="margin-top:8px">'+esc(c.a)+' te défie</div><div class="mut" style="margin-top:6px">Mêmes questions, en même temps. XP seulement.</div></div><div class="stack">'+btn("Accepter",'data-a="linvacc" data-id="'+c.id+'" data-n="'+esc(c.a)+'"',"gold")+btn("Refuser",'data-a="linvno" data-id="'+c.id+'"',"sec")+"</div></div>";ov.classList.add("on");jingle([523,659,784]);vib([40,60,40])}
+function livePoll(){if(!remoteOn()||document.hidden||Z||LIVE||scr==="splash"||scr==="who"||ov.classList.contains("on"))return;
+ sbq("whoga_challenges?b=eq."+CUR+"&st=eq.inv&select=id,a,at&order=at.desc&limit=1").then(function(r){var c=r&&r[0];if(!c||Date.now()-c.at>90000||LIVE||Z||c.id===LINV||ov.classList.contains("on"))return;LINV=c.id;showInvite(c)}).catch(function(){})}
+setInterval(livePoll,3000);
+function liveWait(z){go("lwait",{n:z.cfg.oppName},false);var t0=Date.now(),role=z.cfg.role,iv=setInterval(function(){if(Z!==z){clearInterval(iv);return}
+ sbq("whoga_challenges?id=eq."+z.cfg.cid+"&select=sa,sb").then(function(r){var c=r&&r[0],v=c?(role==="a"?c.sb:c.sa):null;if(Z!==z)return;if(v!=null||Date.now()-t0>40000){clearInterval(iv);z.cfg.dn=1;z.cfg.oppScore=v;finishGame()}}).catch(function(){})},1500)}
+R.lwait=function(){return'<div class="scr cen lby"><div class="lbr"><div class="lbp"><span class="lba">'+frAv(CUR,104)+'</span></div><b class="disp lbv">VS</b><div class="lbp off"><span class="lba">'+frAv(P.n||"?",104)+'</span></div></div><div class="disp h2">Partie terminée</div><div class="mut">En attente du score de '+esc(P.n||"ton ami")+'...</div></div>'};
 setInterval(function(){if(scr==="friends"&&remoteOn()&&!document.hidden)frLoad(function(){if(scr==="friends")render()})},12000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&scr==="friends"&&remoteOn())frLoad(function(){if(scr==="friends")render()},true)});
 function frPoll(){if(!remoteOn()||Date.now()-FRT<45000)return;FRT=Date.now();frLoad(function(){if(scr==="home"||scr==="pick"||scr==="me")render()})}
@@ -1548,7 +1574,7 @@ function frAct(k,n){var me0=CUR;
  else if(k==="ref")sbq("whoga_friends?a=eq."+n+"&b=eq."+me0,{m:"DELETE"}).then(function(){done("Demande refusée")}).catch(err);
  else if(k==="rm")sbq("whoga_friends?or=(and(a.eq."+n+",b.eq."+me0+"),and(a.eq."+me0+",b.eq."+n+"))",{m:"DELETE"}).then(function(){done(n+" retiré")}).catch(err);
  else if(k==="chal"){var ar=arenaOf(S.cp),qs=buildQ({center:ar.dc},CFG.qPerGame),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  sbq("whoga_challenges",{m:"POST",b:{id:id,a:me0,b:n,qs:qs.map(function(c){return c.q.id}),at:Date.now()},h:{Prefer:"return=minimal"}}).then(function(){P.tid=null;startGame("friend","mix",{cid:id,role:"a",qs:qs,oppName:n})}).catch(err)}
+  sbq("whoga_challenges",{m:"POST",b:{id:id,a:me0,b:n,qs:qs.map(function(c){return c.q.id}),at:Date.now(),st:"inv"},h:{Prefer:"return=minimal"}}).then(function(){LIVE={id:id,role:"a",opp:n,qs:qs,t:0,t0:Date.now()};LINV=id;go("lobby",{},false);lobbyLoop()}).catch(err)}
  else if(k==="play")sbq("whoga_challenges?id=eq."+n.id+"&select=qs,sa,sb").then(function(r){var c=r&&r[0];if(!c||c.sb!=null)return toast("Défi indisponible");P.tid=null;startGame("friend","mix",{cid:n.id,role:"b",qs:frBuild(c.qs),oppScore:c.sa,oppName:n.a})}).catch(err)}
 
 function render(){if(S&&S.user==="Kylian"&&!S.mkmig){S.mkmig=1;if(S.eq&&S.eq.skin==="night")S.eq.skin="cream";save()}
@@ -1632,11 +1658,15 @@ document.addEventListener("click",function(e){
  case"bkgo":{var bt=document.getElementById("bkt"),bo=null;try{bo=JSON.parse(bt.value)}catch(e){}if(!bo||typeof bo!=="object"||bo.user!==CUR){toast("Sauvegarde invalide pour ce profil");break}var bd=def();S=Object.assign(bd,bo);S.st=Object.assign(def().st,bo.st||{});S.eq=Object.assign(def().eq,bo.eq||{});S.daily=Object.assign(def().daily,bo.daily||{});S.tour=Object.assign(def().tour,bo.tour||{});save();closeOv();toast("Profil restauré");render();break}
  case"prof":{var pn=d("n");if(PROFS.indexOf(pn)<0)break;try{localStorage.setItem("whoga_cur",pn)}catch(e){}CUR=pn;KEY=BASEKEY+"_"+pn.toLowerCase();var had=false;try{had=!!localStorage.getItem(KEY)}catch(e){}S=load();S.user=pn;S.pseudo=pn;if(!S.eq||!S.eq.skin||S.eq.skin==="cream"&&!S.st.games)S.eq.skin=PSK[pn];if(S.owned.indexOf(PSK[pn])<0)S.owned.push(PSK[pn]);if(pn==="Kylian"&&S.eq.skin==="night"&&!S.mkmig)S.eq.skin="cream";S.mkmig=1;S.tuto=false;if(had){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}else S.upd=0;stack=[];go("home",{},false);pullRemote(pn);break}
  case"reset":if(!P.cf){P.cf=true;render()}else{S=def();S.user=CUR;S.pseudo=CUR;S.eq.skin=PSK[CUR]||"cream";save();stack=[];go("home",{},false)}break;
+ case"lcancel":{var L0=LIVE;if(L0){sbq("whoga_challenges?id=eq."+L0.id,{m:"PATCH",b:{st:"x"},h:{Prefer:"return=minimal"}}).catch(function(){});LIVE=null}clearInterval(LT);go("friends",{},false);break}
+ case"llate":{var L1=LIVE;if(!L1)break;sbq("whoga_challenges?id=eq."+L1.id,{m:"PATCH",b:{st:"as"},h:{Prefer:"return=minimal"}}).catch(function(){});LIVE=null;clearInterval(LT);P.tid=null;startGame("friend","mix",{cid:L1.id,role:"a",qs:L1.qs,oppName:L1.opp});break}
+ case"linvno":{ov.classList.remove("on");sbq("whoga_challenges?id=eq."+d("id"),{m:"PATCH",b:{st:"no"},h:{Prefer:"return=minimal"}}).catch(function(){});break}
+ case"linvacc":{var iid=d("id"),ion=d("n");ov.classList.remove("on");sbq("whoga_challenges?id=eq."+iid+"&select=qs,st").then(function(r){var c=r&&r[0];if(!c||c.st!=="inv")return toast("Invitation expirée");var g=Date.now()+5000;return sbq("whoga_challenges?id=eq."+iid,{m:"PATCH",b:{st:"acc",go:g},h:{Prefer:"return=minimal"}}).then(function(){LIVE={id:iid,role:"b",opp:ion,qs:frBuild(c.qs),go:g,t:0,t0:Date.now()};go("lobby",{},false);lobbyLoop()})}).catch(function(){toast("Échec : vérifie ta connexion")});break}
  case"finpin":{var pv=val("pin");if(!pv||pv.length<4){toast("4 chiffres minimum.");break}S.apin=pinHash(pv);save();P.fok=true;render();break}
  case"finunlock":{if(pinHash(val("pin")||"")===S.apin){P.fok=true;render()}else toast("Code incorrect.");break}
  case"finadd":{var fa=parseFloat(val("fa"));if(!(fa>=0)||val("fa")===""){toast("Montant manquant.");break}var fe={d:val("fd")||dkey(),c:val("fc"),a:fa,n:val("fn")||""};if(fe.c==="pk"||fe.c==="sub")fe.b=parseInt(val("fb"))||0;S.fc=S.fc||[];S.fc.push(fe);save();toast("Ligne enregistrée");render();break}
  case"findel":{S.fc.splice(+d("i"),1);save();render();break}
- case"finpar":{var bd={};for(var bk in FBUD)bd[bk]=parseFloat(val("pb_"+bk))||0;S.fp={ecpm:parseFloat(val("pe"))||0,comm:parseFloat(val("pc"))||0,tva:parseFloat(val("pt"))||0,abo:parseFloat(val("pa"))||0,pack:parseFloat(val("pk"))||0,bud:bd};save();toast("Paramètres enregistrés");render();break}
+ case"finpar":{var bd={};for(var bk in FBUD)bd[bk]=parseFloat(val("pb_"+bk))||0;S.fp={u:Date.now(),ecpm:parseFloat(val("pe"))||0,comm:parseFloat(val("pc"))||0,tva:parseFloat(val("pt"))||0,abo:parseFloat(val("pa"))||0,pack:parseFloat(val("pk"))||0,bud:bd};save();toast("Paramètres enregistrés");render();break}
  case"finsim":{S.fsim={abos:parseFloat(val("sa"))||0,bogas:parseFloat(val("sb"))||0,pubs:parseFloat(val("sp"))||0,dep:parseFloat(val("sd"))||0};save();render();break}
  case"addm":{var nm=val("nm");if(nm){S.customMangas.push(nm);save();toast("Manga ajouté");render()}break}
  case"qs":S.qstatus[d("id")]=d("v");save();render();break;
@@ -1650,7 +1680,7 @@ function adModal(){var n=3;ov.innerHTML='<div class="box"><div class="tag red">P
 function interstitial(){var n=3;ov.innerHTML='<div class="box"><div class="tag">PUBLICITÉ SIMULÉE</div><div class="panel" style="margin:14px 0;padding:34px 14px"><div class="disp h2">Interstitiel</div><div class="mut" style="margin-top:8px">Jamais pendant un duel ou un tournoi. Fréquence limitée.</div></div><div id="adb"><button class="btn sec" disabled><span>Fermer dans '+n+"</span></button></div></div>";ov.classList.add("on");
  var iv=setInterval(function(){n--;var b=document.getElementById("adb");if(!b){clearInterval(iv);return}if(n<=0){clearInterval(iv);b.innerHTML=btn("Fermer",'data-a="closeov"',"sec")}else b.innerHTML='<button class="btn sec" disabled><span>Fermer dans '+n+"</span></button>"},1000)}
 window.addEventListener("beforeunload",save);
-window.WG={MUS:typeof MUS!=="undefined"?MUS:null,get S(){return S},get Z(){return Z},get scr(){return scr},T:T,CFG:CFG,QS:QS,go:function(s,p){go(s,p)},pickQ:pickQ,buildQ:buildQ,startGame:startGame,save:save,ARENAS:ARENAS,ROAD:ROAD,CHEST:CHEST,arenaOf:arenaOf,routeAdd:routeAdd,mreact:mreact,frAct:frAct,frLoad:frLoad,FR:function(){return FR},WCFG:WCFG,giveChest:giveChest,openChest:openChest,P:function(){return P}};
+window.WG={MUS:typeof MUS!=="undefined"?MUS:null,get S(){return S},get Z(){return Z},get scr(){return scr},T:T,CFG:CFG,QS:QS,go:function(s,p){go(s,p)},lobbyLate:function(){if(LIVE){LIVE.late=1;render()}},pickQ:pickQ,buildQ:buildQ,startGame:startGame,save:save,ARENAS:ARENAS,ROAD:ROAD,CHEST:CHEST,arenaOf:arenaOf,routeAdd:routeAdd,mreact:mreact,frAct:frAct,frLoad:frLoad,FR:function(){return FR},WCFG:WCFG,giveChest:giveChest,openChest:openChest,P:function(){return P}};
 if("serviceWorker" in navigator){try{window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}}
 render();
 if(CUR)pullRemote(CUR);

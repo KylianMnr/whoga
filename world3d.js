@@ -4282,7 +4282,7 @@ function MKbuild(){var cfg=MKcfg,f=cfg.f,eq=cfg.eq||{},i,k;
  if(fc==="glasses"){[-1,1].forEach(function(s){for(k=0;k<24;k++){var a3=k/24*Math.PI*2;MKell(H,{x:s*.08+Math.cos(a3)*.075,y:.04+Math.sin(a3)*.075,z:.275,rx:.009,c:ink,sg:5,ot:0})}MKell(H,{x:s*.19,y:.045,z:.17,rx:.01,ry:.01,rz:.1,c:ink,sg:5,ot:0})});MKell(H,{y:.045,z:.275,rx:.018,ry:.01,rz:.01,c:ink,sg:5,ot:0})}
  if(bk==="cape"){MKell(B,{y:.38,z:-.3,rx:.33,ry:.38,rz:.035,ax:.12,c:[.48,.12,.17],sg:12});[-1,1].forEach(function(s){MKell(B,{x:s*.12,y:.62,z:.06,rx:.04,c:gold,sg:8,ot:.006})})}
 }
-function MKup(n,G,fe,ft){if(!MKg)return;Nt.material.alphaTest=2;if(MKcfg){var kk=JSON.stringify([MKcfg.f,MKcfg.eq]);if(kk!==MKkey){MKkey=kk;try{MKbuild()}catch(e){MKroot=null;console.error("MKbuild",e&&e.message)}}}
+function MKup(n,G,fe,ft){if(!MKg)return;if(MKcfg&&MKcfg.sprite){MKg.visible=false;Nt.material.alphaTest=.35;return}Nt.material.alphaTest=2;if(MKcfg){var kk=JSON.stringify([MKcfg.f,MKcfg.eq]);if(kk!==MKkey){MKkey=kk;try{MKbuild()}catch(e){MKroot=null;console.error("MKbuild",e&&e.message)}}}
  MKg.visible=Nt.visible&&!!MKroot&&!PST;if(!MKroot)return;MKg.position.set(Nt.position.x,Nt.position.y,0);var S2=G*.98;MKg.scale.set(S2*(1-fe+ft),S2*(1+fe-ft),S2);
  var ry=Math.sin(n*1.05)*.5;if(fi>0)ry+=(1-fi)*6.2832;MKg.rotation.y=ry;MKg.rotation.x=-.03+Math.sin(n*1.6)*.015;MKg.rotation.z=Gi>0?Math.sin(Gi*40)*.18*Gi:0;
  var br=Math.sin(n*2.1);MKB.scale.y=1+br*.012;MKHd.position.y=.76+br*.007;MKHd.rotation.z=Math.sin(n*.9)*.09;MKHd.rotation.x=.05+Math.sin(n*1.3)*.035;MKHd.rotation.y=Math.sin(n*.6)*.12;

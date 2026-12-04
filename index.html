@@ -842,11 +842,11 @@ body:not(.ing) .grid{gap:10px}
 .fav{position:relative;flex:none;display:inline-block}.pdot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#9aa3b8;border:3px solid var(--ink,#141414)}.pdot.on{background:#27c460}
 .socr[data-a]{cursor:pointer}.socr .sn{flex:1;min-width:0;display:flex;flex-direction:column}.socr .sn b{flex:none}.pst{font-size:11px;color:#8a8f9c}.pst.on{color:#1b9a4a;font-weight:700}
 .nbx{min-width:22px;height:22px;border-radius:11px;background:#e8442e;color:#fff;border:2px solid var(--ink,#141414);font:12px 'Lilita One';display:grid;place-items:center;padding:0 5px}
-.chatw{display:flex;flex-direction:column;min-height:calc(100vh - 120px)}.cst{font-size:13px;margin:2px 4px 8px;color:var(--mut)}
-.cmsgs{flex:1;display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(255,255,255,.82);border:3px solid var(--ink,#141414);border-radius:10px;margin-bottom:10px;overflow-y:auto}
+.chatw{display:flex;flex-direction:column;box-sizing:border-box;height:calc(100vh - 66px);height:calc(100dvh - 66px);overflow:hidden}.cst{font-size:13px;margin:2px 4px 8px;color:var(--mut)}
+.cmsgs{flex:1;display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(255,255,255,.82);border:3px solid var(--ink,#141414);border-radius:10px;margin-bottom:10px;overflow-y:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .cb{max-width:78%;padding:8px 12px;border:3px solid var(--ink,#141414);border-radius:12px;background:#fff;word-break:break-word}.cb small{display:block;font-size:10px;opacity:.55;margin-top:2px}
 .cb.me{align-self:flex-end;background:#ffd23a}.cb.th{align-self:flex-start}
-.cbar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 0;background:var(--bg,transparent)}.cbar input{flex:1;min-width:0}
+.cbar{flex:none;display:flex;gap:8px;padding:2px 0 6px}.cbar input{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -1645,7 +1645,7 @@ function chatLoad(){if(scr!=="chat"||!remoteOn())return;var n=P.n,me0=CUR;
  sbq("whoga_messages?or=(and(a.eq."+n+",b.eq."+me0+"),and(a.eq."+me0+",b.eq."+n+"))&select=id,a,t,at&order=id.desc&limit=60").then(function(r){if(scr!=="chat"||P.n!==n)return;
   var ms=(r||[]).reverse(),old=MSG.ms,ch=ms.length!==old.length||(ms.length&&old.length&&ms[ms.length-1].id!==old[old.length-1].id),inc=false;
   MSG.ms=ms;ms.forEach(function(m){if(m.a===n&&m.id>(S.msgN||0)){S.msgN=m.id;inc=true}});
-  if(ch){var el=document.getElementById("cm");if(el){el.innerHTML=chatHtml();window.scrollTo(0,document.body.scrollHeight)}}
+  if(ch){var el=document.getElementById("cm");if(el){el.innerHTML=chatHtml();el.scrollTop=el.scrollHeight}}
   if(inc){sfx("msg");save()}
   if(inc||MSG.un[n]){MSG.un[n]=0;sbq("whoga_messages?a=eq."+n+"&b=eq."+me0+"&rd=eq.false",{m:"PATCH",b:{rd:true},h:{Prefer:"return=minimal"}}).catch(function(){})}
  }).catch(function(){})}
@@ -1655,7 +1655,7 @@ function msgPoll(){if(!remoteOn()||document.hidden||MSG.busy)return;MSG.busy=1;
   MSG.un=un;if(fresh){sfx("msg");save()}
   if(scr==="chat")chatLoad();else if(fresh&&(scr==="friends"||scr==="home"||scr==="notif"))render()}).catch(function(){MSG.busy=0})}
 function frSheet(n){var on=isOn(n),u=MSG.un[n]||0;ov.innerHTML='<div class="box"><div class="upin"><div class="fav">'+frAv(n,110)+'<i class="pdot '+(on?"on":"")+'"></i></div><div class="disp upt outl">'+esc(n)+'</div><div class="mut" style="margin-bottom:6px">'+(on?"En ligne":"Hors ligne")+" · "+ic("cupf")+frCp(n)+'</div><div style="display:flex;flex-direction:column;gap:10px;width:100%;margin-top:10px">'+btn("⚡ Défier",'data-a="fchal" data-n="'+n+'"')+btn("💬 Message"+(u?" ("+u+")":""),'data-a="fchat" data-n="'+n+'"',"gold")+btn("Retirer des amis",'data-a="frm" data-n="'+n+'"',"sec")+btn("Fermer",'data-a="closeov"',"sec")+"</div></div></div>";ov.classList.add("on")}
-R.chat=function(){var n=P.n||"?";if(!P._l){P._l=1;MSG.ms=[];setTimeout(chatLoad,0)}
+R.chat=function(){var n=P.n||"?";if(!P._l){P._l=1;MSG.ms=[];setTimeout(chatLoad,0)}setTimeout(function(){var e=document.getElementById("cm");if(e)e.scrollTop=e.scrollHeight},30);
  return top(esc(n))+'<div class="scr chatw"><div class="cst"><span class="pdot '+(isOn(n)?"on":"")+'" style="position:static;display:inline-block;vertical-align:middle"></span> '+(isOn(n)?"En ligne":"Hors ligne")+'</div><div class="cmsgs" id="cm">'+chatHtml()+'</div><div class="cbar"><input id="cin" type="text" maxlength="300" placeholder="Écrire un message" autocomplete="off"><button class="btn sm gold" data-a="msend"><span>Envoyer</span></button></div></div>'};
 setInterval(beat,25000);setTimeout(beat,3000);setInterval(msgPoll,6000);setTimeout(msgPoll,4000);
 setInterval(function(){if(scr==="chat"&&!document.hidden)chatLoad()},3500);
@@ -1725,7 +1725,7 @@ document.addEventListener("click",function(e){
  case"frm":{var fn=d("n");ov.classList.remove("on");cfm("Retirer cet ami ?",esc(fn)+" sera retiré de ta liste d'amis.","Retirer",function(){frAct("rm",fn)});break}
  case"fopen":frSheet(d("n"));break;
  case"fchat":ov.classList.remove("on");go("chat",{n:d("n")});break;
- case"msend":{var ci=document.getElementById("cin"),tx=ci?ci.value.trim().slice(0,300):"";if(!tx||!P.n)break;ci.value="";MSG.ms.push({id:9e15,a:CUR,t:tx,at:Date.now()});var cm=document.getElementById("cm");if(cm){cm.innerHTML=chatHtml();window.scrollTo(0,document.body.scrollHeight)}sbq("whoga_messages",{m:"POST",b:{a:CUR,b:P.n,t:tx,at:Date.now()},h:{Prefer:"return=minimal"}}).then(function(){chatLoad()}).catch(function(){toast("Message non envoyé : vérifie ta connexion")});break}
+ case"msend":{var ci=document.getElementById("cin"),tx=ci?ci.value.trim().slice(0,300):"";if(!tx||!P.n)break;ci.value="";MSG.ms.push({id:9e15,a:CUR,t:tx,at:Date.now()});var cm=document.getElementById("cm");if(cm){cm.innerHTML=chatHtml();cm.scrollTop=cm.scrollHeight}sbq("whoga_messages",{m:"POST",b:{a:CUR,b:P.n,t:tx,at:Date.now()},h:{Prefer:"return=minimal"}}).then(function(){chatLoad()}).catch(function(){toast("Message non envoyé : vérifie ta connexion")});break}
  case"fchal":ov.classList.remove("on");frAct("chal",d("n"));break;
  case"fplay":frAct("play",{id:d("id"),a:d("n")});break;
  case"stp":P.n=Math.max(0,(P.n||0)+(+d("d")));render();break;

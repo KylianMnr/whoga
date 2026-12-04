@@ -920,9 +920,11 @@ function rank(){return RANKS[gradeIdx()]}
 function toast(m){if(/\+\d+ Bogas/.test(m))sfx("coin");var t=document.createElement("div");t.className="toast";t.textContent=m;document.getElementById("toasts").appendChild(t);setTimeout(function(){t.remove()},3000)}
 function notif(t){S.notif.unshift({t:t,at:Date.now()});S.notif=S.notif.slice(0,40);S.unread++}
 function vib(p){if(S.vib){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}}
-var AC=null;
-function tone(f,d,ty,v){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
-function sfx(k){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();var t0=AC.currentTime,m=AC.createGain();m.gain.value=.5;m.connect(AC.destination);
+var AC=null,BUS=null;
+function mkAC(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;try{AC=new C({latencyHint:"playback"})}catch(e){AC=new C()}}return AC}
+function bus(){mkAC();if(!BUS){var c=AC.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=14;c.ratio.value=10;c.attack.value=.004;c.release.value=.2;var g=AC.createGain();g.gain.value=.85;c.connect(g);g.connect(AC.destination);BUS=c}return BUS}
+function tone(f,d,ty,v){if(!S.snd)return;try{mkAC();var o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.value=f;g.gain.value=v||.05;o.connect(g);g.connect(bus());o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function sfx(k){if(!S.snd)return;try{mkAC();if(AC.state==="suspended")AC.resume();var t0=AC.currentTime,m=AC.createGain();m.gain.value=.5;m.connect(bus());
  function n(f,at,d,ty,v,f2){var o=AC.createOscillator(),g=AC.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f,t0+at);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+at+d);g.gain.setValueAtTime(.0001,t0+at);g.gain.exponentialRampToValueAtTime(v||.08,t0+at+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+at+d);o.connect(g);g.connect(m);o.start(t0+at);o.stop(t0+at+d+.02)}
  function ns(at,d,v,fr){var L=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,L,AC.sampleRate),a=b.getChannelData(0);for(var i=0;i<L;i++)a[i]=(Math.random()*2-1)*(1-i/L);var s=AC.createBufferSource();s.buffer=b;var f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=fr||2000;var g=AC.createGain();g.gain.value=v||.05;s.connect(f);f.connect(g);g.connect(m);s.start(t0+at)}
  if(k==="coin"){n(1318,0,.09,"square",.035);n(1760,.07,.28,"square",.03);n(2637,.07,.2,"sine",.02)}
@@ -1077,6 +1079,8 @@ function need(){return CFG.xpNeed(S.level)}
 function hud(){return'<div class="hud"><div class="lvb" data-a="tabnav" data-s="me">'+lvBadge(S.level,50)+'</div><div class="lv"><b>'+esc(S.pseudo)+'<small>'+esc(rank().n)+'</small></b><div class="xpb"><i style="width:'+Math.min(100,S.xp/need()*100)+'%"></i><em>'+S.xp+' / '+need()+'</em></div></div><span class="pill">'+ic("cupf")+'<span>'+S.cp+'</span></span><span class="pill" aria-label="Bogas">'+ic("boga")+'<span id="bg">'+S.bogas+'</span></span><button class="bell" data-a="go" data-s="notif" aria-label="Notifications">'+ic("bell")+(S.unread?'<span class="n">'+S.unread+"</span>":"")+"</button></div>"}
 function top(t,back){return'<div class="top">'+(back===false?"":'<button class="back" data-a="back" aria-label="Retour">'+ic("back")+"</button>")+'<h1 class="disp">'+t+"</h1></div>"}
 function sh(t){return'<div class="sh">'+t+"</div>"}
+var CF=null;
+function cfm(t,m,label,fn){CF=fn;ov.innerHTML='<div class="box"><div class="upin"><div class="disp upt outl">'+t+'</div><div class="mut" style="text-align:center;margin:10px 0 16px;max-width:290px">'+m+'</div><div class="row" style="gap:10px;width:100%">'+btn("Annuler",'data-a="closeov"',"sec")+btn(label,'data-a="cfok"')+"</div></div></div>";ov.classList.add("on")}
 function btn(label,attrs,cls){return'<button class="btn '+(cls||"")+'" '+attrs+"><span>"+label+"</span></button>"}
 
 /* ---------- ECRANS ---------- */
@@ -1711,10 +1715,11 @@ document.addEventListener("click",function(e){
  case"again":{P.tid=null;if(d("m")==="duel")startGame("duel","mix");else startGame("solo",d("id"),LASTSOLO||{});break}
  case"ans":answer(+d("i"));break;
  case"atype":typeAns();break;
- case"quitq":{if(Z){clearInterval(Z.timer);Z=null}go("home",{},false);break}
- case"closeov":closeOv();break;
+ case"quitq":cfm("Quitter la partie ?","Si tu quittes maintenant, tu perdras des points.","Quitter",function(){if(Z){clearInterval(Z.timer);Z=null}go("home",{},false)});break
+ case"closeov":CF=null;closeOv();break;
+ case"cfok":{var f0=CF;CF=null;ov.classList.remove("on");if(f0)f0();break}
  case"chstart":{var ci=+d("i"),cc=S.chests[ci];if(!cc)break;if(S.chests.some(function(x){return x&&x.s==="u"&&Date.now()<x.at}))return toast("Un coffre se débloque déjà. Un seul à la fois.");cc.s="u";cc.at=Date.now()+CHEST[cc.t].sec*1000;save();vib(15);sfx("unlock");render();break}
- case"chnow":{var cj=+d("i"),cd=S.chests[cj];if(!cd)break;var cost=chCost((cd.at-Date.now())/1000);if(S.bogas<cost)return toast("Pas assez de Bogas.");S.bogas-=cost;save();openChest(cj);break}
+ case"chnow":{var cj=+d("i"),cd=S.chests[cj];if(!cd)break;var cost=chCost((cd.at-Date.now())/1000);if(S.bogas<cost)return toast("Pas assez de Bogas.");cfm("Ouvrir maintenant ?","Ça te coûtera "+cost+" Bogas.","Ouvrir",function(){if(S.bogas<cost)return toast("Pas assez de Bogas.");S.bogas-=cost;save();openChest(cj)});break}
  case"chopen":{var ck=+d("i"),ce=S.chests[ck];if(ce&&chState(ce)==="r")openChest(ck);break}
  case"roadclaim":{var rt=+d("t"),rn=ROAD.filter(function(x){return x.t===rt})[0];if(!rn||S.road[rt]||S.cp<rt)break;
   if(rn.c){if(!giveChest(rn.c))return toast("Tes slots de coffres sont pleins.")}else if(rn.b)S.bogas+=rn.b;else if(rn.i&&S.owned.indexOf(rn.i)<0)S.owned.push(rn.i);
@@ -1725,7 +1730,7 @@ document.addEventListener("click",function(e){
  case"tplay":P.tid=d("id");startGame("solo",d("m"),{ids:d("m")==="mix"?null:[d("m")]});break;
  case"tab":P.tab=d("t");render();break;
  case"pv":P.pv=+d("i");render();break;
- case"buy":{var it=ITEMS.filter(function(x){return x.id===d("id")})[0];if(it.t){toast(hasSkin(it.id)?"Débloqué ! Équipe-le dans Skin.":"Se débloque à "+it.t+" trophées en partie classée.");break}if(S.owned.indexOf(it.id)>=0){toast("Déjà possédé. Équipe-le dans l'inventaire.");break}if(S.bogas<it.p){toast("Pas assez de Bogas.");break}S.bogas-=it.p;S.owned.push(it.id);save();toast(it.n+" acheté");render();break}
+ case"buy":{var it=ITEMS.filter(function(x){return x.id===d("id")})[0];if(it.t){toast(hasSkin(it.id)?"Débloqué ! Équipe-le dans Skin.":"Se débloque à "+it.t+" trophées en partie classée.");break}if(S.owned.indexOf(it.id)>=0){toast("Déjà possédé. Équipe-le dans l'inventaire.");break}if(S.bogas<it.p){toast("Pas assez de Bogas.");break}cfm("Acheter ?",esc(it.n)+" pour "+it.p+" Bogas.","Acheter",function(){if(S.bogas<it.p||S.owned.indexOf(it.id)>=0)return;S.bogas-=it.p;S.owned.push(it.id);save();sfx("item");toast(it.n+" acheté");render()});break}
  case"equip":{var c=d("c"),id=d("id");if(c==="skin"&&!hasSkin(id)){var ii=itemOf(id);toast(ii&&ii.t?"Atteins "+ii.t+" trophées en classé pour le débloquer.":"Achète-le dans la Boutique ("+(ii?ii.p:"")+" Bogas).");break}S.eq[c]=id==="none"?null:id;if(c==="skin"&&id==="none")S.eq.skin="cream";save();render();break}
  case"ad":adModal();break;
  case"adclose":ov.classList.remove("on");if(el.getAttribute("data-r")){S.bogas+=CFG.bogas.ad;finRec("adv");save();toast("+"+CFG.bogas.ad+" Bogas");render()}break;
@@ -1804,12 +1809,13 @@ var MUS=window.MUS=(function(){
    if(bar===3&&b===14)pluck(t,80,.05,.3,4200)}};
  var TR={menu:MENU,quiz:DUEL};
  function sched(){if(!X||!cur)return;var tr=TR[cur],sd=60/tr.bpm/4;
-  while(nt<X.currentTime+.15){try{tr.play(step,nt,sd)}catch(e){}step=(step+1)%tr.len;nt+=sd}}
+  if(nt<X.currentTime-.04){nt=X.currentTime+.06}
+  while(nt<X.currentTime+.35){try{tr.play(step,nt,sd)}catch(e){}step=(step+1)%tr.len;nt+=sd}}
  function on(){return typeof S!=="undefined"&&S&&S.mus!==false}
- function init(){if(X)return true;try{X=AC=AC||new(window.AudioContext||window.webkitAudioContext)();OUT=X.createGain();OUT.gain.value=.55;var cp=X.createDynamicsCompressor();OUT.connect(cp);cp.connect(X.destination);return true}catch(e){return false}}
+ function init(){if(X)return true;try{X=mkAC();OUT=X.createGain();OUT.gain.value=.5;OUT.connect(bus());return true}catch(e){return false}}
  function start(){if(!on()){stop();return}if(!init())return;if(X.state==="suspended")X.resume();
   if(cur!==want){cur=want;step=0;nt=X.currentTime+.08}
-  if(!timer)timer=setInterval(sched,30)}
+  if(!timer)timer=setInterval(sched,50)}
  function stop(){cur=null;if(timer){clearInterval(timer);timer=null}}
  document.addEventListener("pointerdown",function(){start()},true);
  document.addEventListener("visibilitychange",function(){if(!X)return;if(document.hidden)X.suspend();else if(cur)X.resume()});

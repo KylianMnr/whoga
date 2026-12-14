@@ -1253,7 +1253,7 @@ body:not(.ing) .abs.off{opacity:1;filter:grayscale(1) brightness(1.08) contrast(
 .lb.mv{animation:lbmv .9s ease}@keyframes lbmv{0%{background:#fff3b0;transform:translateX(-6px)}100%{background:transparent;transform:none}}
 .hys{border-left:6px solid #aaa}.hys.ok{border-left-color:#1f9d4b}.hys.wait{border-left-color:#e0a000}.hys.no{border-left-color:#c9c9c9}
 .hyc{font:900 11px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:4px;background:#ffe9a8}
-.svg{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px;margin-top:10px}.svq textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--navy);border-radius:10px;resize:vertical;box-sizing:border-box}
+.svg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;margin-top:10px}.svq textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--navy);border-radius:10px;resize:vertical;box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){.pem,.lb.mv{animation:none}}
 .evp{display:flex;flex-wrap:wrap;gap:6px}.evx{border:0;background:none;font:900 14px Nunito,sans-serif;cursor:pointer;color:#c33;padding:0 0 0 4px}
 .evf{display:grid;gap:8px;margin:8px 0}.evf label{display:grid;gap:3px;font:800 13px Nunito,sans-serif}.evf input{font:inherit;padding:8px;border:2px solid var(--navy);border-radius:10px}
@@ -1312,6 +1312,18 @@ body:not(.ing) .abs.off{opacity:1;filter:grayscale(1) brightness(1.08) contrast(
 .skDv{position:relative}.skDv:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);transform:translateX(-120%);animation:skshine 3.6s ease-in-out infinite;pointer-events:none;mix-blend-mode:overlay}
 @keyframes skshine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 @media (prefers-reduced-motion:reduce){.onl .pdot,.mmk .mmw>i,.skc .pv svg,.skr .item .pv svg,.skr .item.on,.skDv:after{animation:none}}
+
+/* v83 mobile first : cibles tactiles 40 px mini, textes 10,5 px mini, aucune grille plus large que l'écran */
+.stack>*,.svg>*,.grid>*{min-width:0}
+.chip,.btn.sm,.avch,.avtb,.vmore{min-height:40px}
+.bell{min-width:40px;min-height:40px}
+.avsw{min-width:40px;min-height:40px}
+.chip[data-a=svr]{min-width:44px}
+button.sw::before{content:"";position:absolute;inset:-8px -4px}
+.chk input[type=checkbox]{width:24px;height:24px;flex:none}
+.rar{font-size:11px}
+.avss,.avrb,.avtg{font-size:11px}
+.xpb em{font-size:10.5px}
 </style>
 </head>
 <body>
@@ -1413,7 +1425,7 @@ var SB="https://alxbcivaceijdrtxszgg.supabase.co/rest/v1/whoga_profiles",SBK="sb
 function sbh(x){var h={apikey:SBK,Authorization:"Bearer "+SBK,"content-type":"application/json"};if(x)for(var k in x)h[k]=x[k];return h}
 function remoteOn(){return/^https?:/.test(location.protocol)&&!!CUR}
 function remoteSave(){if(!remoteOn())return;clearTimeout(SYNC.t);var n=CUR;SYNC.t=setTimeout(function(){try{fetch(SB+"?on_conflict=name",{method:"POST",headers:sbh({Prefer:"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({name:n,data:S,upd:S.upd||Date.now()})}).then(function(r){SYNC.ok=r.ok}).catch(function(){SYNC.ok=false})}catch(e){}},700)}
-function pullRemote(n){if(!remoteOn())return;try{fetch(SB+"?name=eq."+encodeURIComponent(n)+"&select=data,upd",{cache:"no-store",headers:sbh()}).then(function(r){return r.json()}).then(function(l){SYNC.ok=true;if(CUR!==n)return;var r0=Array.isArray(l)&&l[0];if(!r0){if(!S.upd)S.upd=Date.now();remoteSave();return}var j=r0.data||{};j.upd=r0.upd;
+function pullRemote(n){setTimeout(woriInit,1200);if(!remoteOn())return;try{fetch(SB+"?name=eq."+encodeURIComponent(n)+"&select=data,upd",{cache:"no-store",headers:sbh()}).then(function(r){return r.json()}).then(function(l){SYNC.ok=true;if(CUR!==n)return;var r0=Array.isArray(l)&&l[0];if(!r0){if(!S.upd)S.upd=Date.now();remoteSave();return}var j=r0.data||{};j.upd=r0.upd;
  if((j.upd||0)>(S.upd||0)){var d=def();S=Object.assign(d,j);S.st=Object.assign(def().st,j.st||{});S.eq=Object.assign(def().eq,j.eq||{});S.daily=Object.assign(def().daily,j.daily||{});S.tour=Object.assign(def().tour,j.tour||{});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(MAIN.indexOf(scr)>=0)render()}
  else if((S.upd||0)>(j.upd||0))remoteSave()}).catch(function(){SYNC.ok=false})}catch(e){}}
 function pullAll(cb){if(!/^https?:/.test(location.protocol))return;try{fetch(SB+"?select=name,upd,cp:data->cp,level:data->level,games:data->st->games,wins:data->st->wins,rp:data->route->pts,xp:data->txp,em:data->emote,sk:data->eq->skin,av:data->avatar",{cache:"no-store",headers:sbh()}).then(function(r){return r.json()}).then(function(l){if(Array.isArray(l)){LB=l.filter(function(x){return String(x.name).indexOf("__")!==0}).map(function(x){return{n:x.name,cp:x.cp||0,level:x.level||1,games:x.games||0,wins:x.wins||0,rp:x.rp||0,xp:x.xp||0,em:x.em||"",sk:x.sk||"cream",av:(x.av&&x.av.v===2)?x.av:null,upd:x.upd||0}});cb&&cb()}}).catch(function(){})}catch(e){}}
@@ -1498,7 +1510,31 @@ function tween(el,to,ms,fmt){if(!el)return;ms=Math.max(1,ms*T.fx);var t0=null;fm
 function confetti(n,pal){var cols=pal==="w"?["#ffc83d","#9b6bff","#fff3a8","#c9a2ff","#ffd24d","#7a3fe0"]:["#ffc83d","#ff4d5e","#3b9bff","#4cd964","#9b6bff","#ff6fae"];for(var i=0;i<n;i++){var e=document.createElement("i");e.className="cf";e.style.left=Math.random()*100+"vw";e.style.background=cols[i%cols.length];e.style.setProperty("--x",(Math.random()*160-80)+"px");e.style.setProperty("--r",(Math.random()*900-450)+"deg");e.style.setProperty("--d",(1.9+Math.random()*1.6)+"s");e.style.animationDelay=(Math.random()*.5)+"s";document.body.appendChild(e);(function(x){setTimeout(function(){x.remove()},4400)})(e)}}
 
 var WWH=[];function wwhy(l){if(WWH.indexOf(l)<0)WWH.push(l)}
-function wTrack(){if(!S)return;if(S.wl==null){S.wl=S.bogas;return}if(S.bogas!==S.wl){var dd=S.bogas-S.wl;S.wh=S.wh||[];S.wh.unshift({at:Date.now(),d:dd,w:WWH.slice(0,2).join(" + ")||(dd>0?"Gain":"Dépense")});S.wh=S.wh.slice(0,80);S.wl=S.bogas}WWH=[]}
+function wTrack(){if(!S)return;if(S.wl==null){S.wl=S.bogas;return}if(S.bogas!==S.wl){var dd=S.bogas-S.wl,why=WWH.slice(0,2).join(" + ");
+ /* v83 : sans motif explicite (chargement d'une sauvegarde), ce n'est pas une opération : le serveur fait foi */
+ if(WSRV&&!why&&!WSKIP){S.wl=S.bogas;WWH=[];return}
+ S.wh=S.wh||[];S.wh.unshift({at:Date.now(),d:dd,w:why||(dd>0?"Gain":"Dépense")});S.wh=S.wh.slice(0,80);S.wl=S.bogas;
+ if(WSRV&&!WSKIP){S.wq=S.wq||[];S.wq.push({d:dd,r:why||(dd>0?"Gain":"Dépense"),k:wIdem()});setTimeout(wFlush,50)}}WWH=[];WSKIP=0}
+/* ===== V83 : PORTEFEUILLE WORI CÔTÉ SERVEUR =====
+   Solde vérifié par Supabase (fonctions wori_op, wori_init, hy_apply, hy_cancel, hy_draw) : débit atomique, grand livre,
+   anti double débit (clé unique), solde jamais négatif, plafonds de gains. Hors ligne (?offline ou fichier local) : mode prototype local. */
+var WSRV=/^https?:/.test(location.protocol)&&!/[?&](offline|wlocal)/.test(location.search),WSKIP=0,WBUSY=0,WOK=null;
+function wIdem(){return(CUR||"x")+":"+Date.now().toString(36)+":"+Math.random().toString(36).slice(2,9)}
+function rpc(fn,args){return fetch(SB.replace(/whoga_profiles$/,"rpc/")+fn,{method:"POST",cache:"no-store",headers:Object.assign({"Content-Type":"application/json"},sbh()),body:JSON.stringify(args)}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})}
+function wPend(){return(S.wq||[]).reduce(function(a,x){return a+x.d},0)}
+function wSet(bal){if(typeof bal!=="number"||!S)return;var nb=bal+wPend();var ch=nb!==S.bogas;S.bogas=nb;S.wl=nb;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(ch){[].forEach.call(document.querySelectorAll('[data-lv="bogas"]'),function(e){e.textContent=S.bogas});if(["quiz","match","avatar"].indexOf(scr)<0)render();else if(scr==="avatar"&&window.avBar){avBar()}}}
+function wFlush(){if(!WSRV||WBUSY||!S||!CUR||!(S.wq||[]).length)return;var it=S.wq[0];WBUSY=1;
+ rpc("wori_op",{p_name:CUR,p_delta:it.d,p_reason:it.r,p_idem:it.k}).then(function(r){WBUSY=0;WOK=true;S.wq.shift();if(r&&r.ok===false&&it.d>0)toast("Wori non crédités : "+r.err+".");if(r&&r.ok===false&&it.d<0)toast("Opération refusée : "+r.err+".");if(r&&typeof r.bal==="number")wSet(r.bal);if(S.wq.length)wFlush()}).catch(function(){WBUSY=0;WOK=false})}
+function woriInit(){if(!WSRV||!S||!CUR)return;rpc("wori_init",{p_name:CUR,p_bal:Math.max(0,S.bogas-wPend())}).then(function(r){WOK=true;if(r&&r.ok)wSet(r.bal);wFlush()}).catch(function(){WOK=false})}
+function woriRefresh(){if(!WSRV||!S||!CUR||(S.wq||[]).length)return;rpc("wori_get",{p_name:CUR}).then(function(r){WOK=true;if(r&&typeof r.bal==="number")wSet(r.bal);else woriInit()}).catch(function(){WOK=false})}
+/* dépense validée par le serveur avant d'être appliquée */
+function woriSpend(n,why,ok){n=Math.round(n);if(!(n>0))return ok&&ok();if(S.bogas<n)return toast("Pas assez de Wori : il en faut "+n+".");
+ if(!WSRV){wwhy(why);S.bogas-=n;save();return ok&&ok()}
+ if(WBUSY||(S.wq||[]).length){wFlush();setTimeout(function(){woriSpend(n,why,ok)},400);return}
+ WBUSY=1;rpc("wori_op",{p_name:CUR,p_delta:-n,p_reason:why,p_idem:wIdem()}).then(function(r){WBUSY=0;WOK=true;if(!r||!r.ok){if(r&&typeof r.bal==="number")wSet(r.bal);return toast("Achat refusé : "+((r&&r.err)||"erreur serveur")+".")}
+  WSKIP=1;wwhy(why);S.bogas=r.bal;save();ok&&ok()}).catch(function(){WBUSY=0;WOK=false;toast("Connexion au serveur impossible : achat annulé, réessaie.")})}
+setInterval(function(){if(!document.hidden){wFlush();woriRefresh()}},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(woriRefresh,800)});
 function wprem(sz){var s=sz||120;return'<span class="wprem" style="width:'+s+'px;height:'+s+'px">'+ic("wp")+"<u></u><i></i><i></i><i></i><i></i><i></i></span>"}
 function wRM(){try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
 function wCenter(el){var r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
@@ -1663,7 +1699,7 @@ function pickQ(mid,n){return buildQ({ids:mid==="mix"?null:[mid]},n)}
 function go(s,p,push){if(push!==false&&scr!==s)stack.push({s:scr,p:P});scr=s;P=p||{};render();window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}
 function backNav(){var b=stack.pop();if(b){scr=b.s;P=b.p;render()}else go("home",{},false)}
 document.addEventListener("click",function(e){var m=e.target.closest&&e.target.closest(".mkw");if(m){var v=m.firstChild;v.classList.remove("tap");void v.getBoundingClientRect();v.classList.add("tap");setTimeout(function(){v.classList.remove("tap")},800)}});/*mkTap*/
-function addXp(n){var t0=totXp();S.txp=t0+n;S.xp+=n;var up=false;while(S.xp>=CFG.xpNeed(S.level)){S.xp-=CFG.xpNeed(S.level);S.level++;S.bogas+=CFG.bogas.levelUp;up=true;notif("Niveau "+S.level+" atteint ! +"+CFG.bogas.levelUp+" Wori","rew");toast("Niveau "+S.level+" !")}gradeCheck();return up}
+function addXp(n){var t0=totXp();S.txp=t0+n;S.xp+=n;var up=false;while(S.xp>=CFG.xpNeed(S.level)){S.xp-=CFG.xpNeed(S.level);S.level++;wwhy("Niveau "+S.level);S.bogas+=CFG.bogas.levelUp;up=true;notif("Niveau "+S.level+" atteint ! +"+CFG.bogas.levelUp+" Wori","rew");toast("Niveau "+S.level+" !")}gradeCheck();return up}
 function need(){return CFG.xpNeed(S.level)}
 function hud(){return'<div class="hud"><div class="lvb" data-a="tabnav" data-s="me">'+lvBadge(S.level,50)+'</div><div class="lv"><b>'+esc(S.pseudo)+'<small>'+esc(rank().n)+'</small></b><div class="xpb"><i data-bar="xp" style="width:'+Math.min(100,S.xp/need()*100)+'%"></i><em>'+S.xp+' / '+need()+'</em></div></div><span class="pill">'+ic("cupf")+'<span data-lv="cp">'+S.cp+'</span></span><span class="pill" aria-label="Wori">'+ic("boga")+'<span id="bg" data-lv="bogas">'+S.bogas+'</span></span><button class="bell" data-a="go" data-s="notif" aria-label="Notifications">'+ic("bell")+(S.unread?'<span class="n">'+S.unread+"</span>":"")+"</button></div>"}
 function top(t,back){return'<div class="top">'+(back===false?"":'<button class="back" data-a="back" aria-label="Retour">'+ic("back")+"</button>")+'<h1 class="disp">'+t+"</h1></div>"}
@@ -2296,20 +2332,22 @@ function mb32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>1
 function sShuf(arr,seed){var r=mb32(seed),a=arr.slice(),i,j,t;for(i=a.length-1;i>0;i--){j=Math.floor(r()*(i+1));t=a[i];a[i]=a[j];a[j]=t}return a}
 function hyCfg(){var D={id:HYID,kind:"hy",n:"Tournoi hebdomadaire",d:"32 places : 24 au classement de qualification, 8 par candidature en Wori.",st:"draft",ed:1,total:32,merit:24,cost:200,minG:3,start:null,rs:null,re:null,rw:HYRW.slice(),rws:["En attente","En attente","En attente"],br:null,sm:null,sec:null,win:null,lot:null,top:null,parts:null,seed:null,hist:[],log:[],notif:[]};
  var e=EV[HYID];if(!e||typeof e!=="object")e=EV[HYID]={};for(var k in D)if(e[k]===undefined)e[k]=D[k];e.kind="hy";e.wori=Math.max(0,e.total-e.merit);return e}
-function hyLog(e,a){e.log=(e.log||[]).concat([{at:Date.now(),by:CUR||"?",a:a}]).slice(-80)}
+function hyLog(e,a){e.log=(e.log||[]).concat([{at:Date.now(),by:CUR||"?",a:a}]).slice(-80);if(WSRV&&CUR)rpc("hy_log",{p_ed:e.ed||1,p_by:CUR,p_act:String(a).slice(0,60),p_data:{t:a}}).catch(function(){})}
 function hySave(e){evRemoteSave(e.id)}
 function hyEps(e){return(EP[HYID]||[]).filter(function(x){return(x.ed||1)===(e.ed||1)})}
 function hyMe(e){S.evt=S.evt||{};var o=S.evt[HYID];if(!o||(o.ed||1)!==(e.ed||1)){o=S.evt[HYID]={ed:e.ed||1,q:0,qg:0,sn:(e.notif||[]).length}}return o}
 function hyOpen(e){var n=Date.now();return e.st==="reg"&&(!e.rs||n>=e.rs)&&(!e.re||n<=e.re)}
 function hyQual(win){var e=hyCfg();if(!hyOpen(e))return;var o=hyMe(e);o.q=(o.q||0)+(win?3:1);o.qg=(o.qg||0)+1}
 function hyRank(e,eps){eps=eps||hyEps(e);return eps.filter(function(x){return x.q>0&&x.qg>=(e.minG||0)}).sort(function(a,b){return b.q-a.q||a.qg-b.qg||(a.n<b.n?-1:1)})}
-function hyDraw(e,eps){eps=eps||hyEps(e);var rk=hyRank(e,eps).map(function(x){return x.n}),mer=rk.slice(0,e.merit),ms={};mer.forEach(function(n){ms[n]=1});
+function hyDraw(e,eps,srv){eps=eps||hyEps(e);var rk=hyRank(e,eps).map(function(x){return x.n}),mer=rk.slice(0,e.merit),ms={};mer.forEach(function(n){ms[n]=1});
  var apps=eps.filter(function(x){return x.wp>0&&!ms[x.n]}).map(function(x){return x.n}).sort();
  var dup=eps.filter(function(x){return x.wp>0&&ms[x.n]}).map(function(x){return x.n});
  var seed=e.seed||(e.seed=Math.floor(Math.random()*2147483646)+1);
- var order=sShuf(apps,seed),sel=order.slice(0,e.wori),refund=order.slice(e.wori).concat(dup),parts=mer.concat(sel),fill=[],rest=rk.slice(e.merit);
+ var order=sShuf(apps,seed),sel=order.slice(0,e.wori),refund=order.slice(e.wori).concat(dup);
+ if(srv){seed=e.seed=srv.seed;sel=(srv.sel||[]).filter(function(n){return apps.indexOf(n)>=0}).slice(0,e.wori);refund=apps.filter(function(n){return sel.indexOf(n)<0}).concat(dup)}
+ var parts=mer.concat(sel),fill=[],rest=rk.slice(e.merit);
  while(parts.length<e.total&&rest.length){var n=rest.shift();if(parts.indexOf(n)<0){parts.push(n);fill.push(n)}}
- e.lot={seed:seed,at:Date.now(),apps:apps.length,merit:mer,sel:sel,fill:fill,refund:refund,parts:parts};e.parts=parts;return e.lot}
+ e.lot={seed:seed,at:Date.now(),apps:apps.length,merit:mer,sel:sel,fill:fill,refund:refund,parts:parts,srv:srv?1:0};e.parts=parts;return e.lot}
 function hyGen(e){var names=sShuf(e.parts||[],(e.seed||1)+7),b=evRounds(Math.max(2,names.length)),M=b.size/2,by=b.size-names.length,br=[],r0=[],i,k=0;
  for(i=0;i<M;i++){if(i<by)r0.push({a:names[k++],b:null,sa:null,sb:null,w:null,st:"todo"});else{var x=names[k++],y=names[k++];r0.push({a:x,b:y,sa:null,sb:null,w:null,st:"todo"})}}
  br.push(r0);for(var q=1;q<b.rounds;q++){var rr=[];for(i=0;i<br[q-1].length/2;i++)rr.push({a:null,b:null,sa:null,sb:null,w:null,st:"todo"});br.push(rr)}
@@ -2327,7 +2365,7 @@ function hyDone(e){if(!e.win)return false;e.top=[e.win,e.sec||null,hyThird(e)];e
 function hyNew(e){e.st="draft";e.br=null;e.sm=null;e.sec=null;e.win=null;e.lot=null;e.top=null;e.parts=null;e.seed=null;e.ed=(e.ed||1)+1;e.notif=[];e.rws=["En attente","En attente","En attente"];hyLog(e,"Nouvelle édition "+e.ed)}
 /* synchro du joueur : remboursements, badge, notifications */
 function hyResolve(){if(!S||!CUR)return;var e=hyCfg(),o=hyMe(e),ch=false,n=e.notif||[];
- if(e.lot&&o.wp>0&&!o.rf){if(e.lot.sel.indexOf(CUR)<0){wwhy("Remboursement candidature tournoi");S.bogas+=o.wp;o.rf=o.wp;o.wp=0;ch=true;notif("Candidature non retenue : "+o.rf+" Wori remboursés.","rew");try{toast("Wori remboursés : "+o.rf)}catch(er){}}else{o.sel=1;ch=true}}
+ if(e.lot&&o.wp>0&&!o.rf){if(e.lot.sel.indexOf(CUR)<0){if(WSRV){o.rf=o.wp;o.wp=0;setTimeout(woriRefresh,300)}else{wwhy("Remboursement candidature tournoi");S.bogas+=o.wp;o.rf=o.wp;o.wp=0}ch=true;notif("Candidature non retenue : "+o.rf+" Wori remboursés.","rew");try{toast("Wori remboursés : "+o.rf)}catch(er){}}else{o.sel=1;ch=true}}
  if(e.st==="done"&&e.top&&e.top[0]===CUR){S.bdg=S.bdg||[];var bid="champion-"+(e.ed||1);if(S.bdg.indexOf(bid)<0){S.bdg.push(bid);ch=true;notif("Badge Champion Whoga obtenu.","rew")}}
  if((o.sn||0)<n.length){n.forEach(function(t,i){if(i>=(o.sn||0)){notif(t,"rew");try{toast(t)}catch(er){}}});o.sn=n.length;ch=true}
  if(ch)save()}
@@ -2408,7 +2446,7 @@ function avOwn(id){var it=avIt(id);return !it||!it.price||(S.avo||[]).indexOf(id
 function avRar(it){var r=(window.AV3D&&AV3D.RARITY[it.rar||"commun"])||["Commun","#9aa4b5"];return r}
 function avUnowned(c){var out=[];["hair","top","jacket","bot","shoes"].forEach(function(s){if(c[s]&&!avOwn(c[s]))out.push(c[s])});(c.acc||[]).forEach(function(id){if(!avOwn(id))out.push(id)});return out}
 function avCost(ids){return ids.reduce(function(a,id){var it=avIt(id);return a+(it?it.price:0)},0)}
-function avBuy(ids,why){var tot=avCost(ids);if(S.bogas<tot){toast("Pas assez de Wori : il en faut "+tot+".");return false}wwhy(why||"Avatar");S.bogas-=tot;S.avo=(S.avo||[]).concat(ids.filter(function(id){return (S.avo||[]).indexOf(id)<0}));S.avbuy=(S.avbuy||[]);ids.forEach(function(id){var it=avIt(id);S.avbuy.unshift({id:id,n:it?it.name:id,p:it?it.price:0,t:Date.now()})});S.avbuy=S.avbuy.slice(0,60);save();return true}
+function avBuy(ids,why,cb,price){var tot=price!=null?price:avCost(ids);if(S.bogas<tot){toast("Pas assez de Wori : il en faut "+tot+".");return}woriSpend(tot,why||"Avatar",function(){S.avo=(S.avo||[]).concat(ids.filter(function(id){return (S.avo||[]).indexOf(id)<0}));S.avbuy=(S.avbuy||[]);if(price!=null)S.avbuy.unshift({id:why,n:why,p:tot,t:Date.now()});else ids.forEach(function(id){var it=avIt(id);S.avbuy.unshift({id:id,n:it?it.name:id,p:it?it.price:0,t:Date.now()})});S.avbuy=S.avbuy.slice(0,60);save();cb&&cb()})}
 
 /* ---------- créateur ---------- */
 var AVTABS=[["visage","Visage"],["cheveux","Cheveux"],["corps","Corps"],["top","Hauts"],["jacket","Vestes"],["bot","Bas"],["shoes","Chaussures"],["acc","Accessoires"],["pose","Poses"],["tenues","Tenues"]];
@@ -2459,13 +2497,13 @@ function avAct(a,el){var v=el.getAttribute("data-v"),k=el.getAttribute("data-k")
  if(a==="avfoc"){P.avf=v;if(window.AV3D)AV3D.focus(v);[].forEach.call(document.querySelectorAll('[data-a="avfoc"]'),function(b){b.classList.toggle("on",b.getAttribute("data-v")===v)});return true}
  if(a==="avundo"){if(P.avu&&P.avu.length){S.avdraft=JSON.parse(P.avu.pop());if(window.AV3D)AV3D.set(S.avdraft);avPanel()}return true}
  if(a==="avreset"){avPush();S.avdraft=avClone(avMine());if(window.AV3D)AV3D.set(S.avdraft);avPanel();toast("Apparence enregistrée rétablie");return true}
- if(a==="avbuy1"){var it3=avIt(v);if(!it3)return true;cfm("Acheter cet objet ?",it3.name+" ("+avRar(it3)[0]+") pour "+it3.price+" Wori. Purement cosmétique.","Acheter",function(){if(avOwn(v))return;if(avBuy([v],"Avatar : "+it3.name)){toast("Acheté : "+it3.name);avPanel()}});return true}
+ if(a==="avbuy1"){var it3=avIt(v);if(!it3)return true;cfm("Acheter cet objet ?",it3.name+" ("+avRar(it3)[0]+") pour "+it3.price+" Wori. Purement cosmétique.","Acheter",function(){if(avOwn(v))return;avBuy([v],"Avatar : "+it3.name,function(){toast("Acheté : "+it3.name);avPanel()})});return true}
  if(a==="avok"){var c0=avDraft(),un=avUnowned(c0),fin=function(){S.avatar=avClone(c0);S.avdraft=null;P.avu=[];save();toast("Avatar enregistré");notif("Ton avatar a été mis à jour partout dans l'appli.","sys");avBar();avPanel();if(window.AV3D)AV3D.play("win")};
-  if(!un.length){fin();return true}var tot=avCost(un);cfm("Acheter et valider ?",un.map(function(id){return avIt(id).name}).join(", ")+" : "+tot+" Wori au total.","Acheter",function(){if(avBuy(avUnowned(c0),"Avatar : "+un.length+" objet(s)"))fin()});return true}
+  if(!un.length){fin();return true}var tot=avCost(un);cfm("Acheter et valider ?",un.map(function(id){return avIt(id).name}).join(", ")+" : "+tot+" Wori au total.","Acheter",function(){avBuy(avUnowned(c0),"Avatar : "+un.length+" objet(s)",fin)});return true}
  if(a==="avosave"){var n=prompt("Nom de la tenue","Tenue "+((S.outfits||[]).length+1));if(n===null)return true;S.outfits=(S.outfits||[]).concat([{n:String(n).slice(0,24)||"Tenue",cfg:avClone(avDraft())}]).slice(0,5);save();avPanel();toast("Tenue enregistrée");return true}
  if(a==="avoapply"){var oo=(S.outfits||[])[+el.getAttribute("data-i")];if(oo)avApply(function(c){var k2;for(k2 in oo.cfg)c[k2]=avClone(oo.cfg)[k2]});return true}
  if(a==="avodel"){var i5=+el.getAttribute("data-i");cfm("Supprimer cette tenue ?","La tenue enregistrée sera retirée. Les objets restent dans ton inventaire.","Supprimer",function(){S.outfits.splice(i5,1);save();avPanel()});return true}
- if(a==="avcoll"){var co=v;avLoad(function(){var ids=avCollIds(co).filter(function(id){return !avOwn(id)});if(!ids.length){toast("Tu possèdes déjà toute la collection.");return}var tot=Math.round(avCost(ids)*0.85);cfm("Acheter la collection ?",AV3D.COLLECTIONS[co].name+" : "+ids.length+" objet(s), "+tot+" Wori au lieu de "+avCost(ids)+" (-15 %).","Acheter",function(){if(S.bogas<tot){toast("Pas assez de Wori : il en faut "+tot+".");return}var save0=avCost;wwhy("Collection "+AV3D.COLLECTIONS[co].name);S.bogas-=tot;S.avo=(S.avo||[]).concat(ids);S.avbuy=S.avbuy||[];S.avbuy.unshift({id:co,n:"Collection "+AV3D.COLLECTIONS[co].name,p:tot,t:Date.now()});save();toast("Collection achetée");render()})});return true}
+ if(a==="avcoll"){var co=v;avLoad(function(){var ids=avCollIds(co).filter(function(id){return !avOwn(id)});if(!ids.length){toast("Tu possèdes déjà toute la collection.");return}var tot=Math.round(avCost(ids)*0.85);cfm("Acheter la collection ?",AV3D.COLLECTIONS[co].name+" : "+ids.length+" objet(s), "+tot+" Wori au lieu de "+avCost(ids)+" (-15 %).","Acheter",function(){avBuy(ids,"Collection "+AV3D.COLLECTIONS[co].name,function(){toast("Collection achetée");render()},tot)})});return true}
  if(a==="avtry"){P.avtryNext=v;go("avatar",{avtry:v,avt:avTabOf(v)});return true}
  return false}
 function avTabOf(id){var it=avIt(id);if(!it)return"visage";if(it.cat==="hair")return"cheveux";if(["top","jacket","bot","shoes"].indexOf(it.cat)>=0)return it.cat;return"acc"}
@@ -2860,7 +2898,7 @@ function afterAuth(){go(S.user&&S.pseudo?"home":"profile",{},false)}
 document.addEventListener("click",function(e){
  var el=e.target.closest("[data-a]");if(!el)return;var a=el.getAttribute("data-a"),d=function(k){return el.getAttribute("data-"+k)};
  if(a.indexOf("av")===0&&a!=="avb"&&avAct(a,el))return;
- if(a==="avbuy1s"){var bi=avIt(d("v"));if(bi)cfm("Acheter cet objet ?",bi.name+" ("+avRar(bi)[0]+") pour "+bi.price+" Wori. Purement cosmétique.","Acheter",function(){if(!avOwn(bi.id)&&avBuy([bi.id],"Avatar : "+bi.name)){toast("Acheté : "+bi.name);render()}});return}
+ if(a==="avbuy1s"){var bi=avIt(d("v"));if(bi)cfm("Acheter cet objet ?",bi.name+" ("+avRar(bi)[0]+") pour "+bi.price+" Wori. Purement cosmétique.","Acheter",function(){if(!avOwn(bi.id))avBuy([bi.id],"Avatar : "+bi.name,function(){toast("Acheté : "+bi.name);render()})});return}
  if(a==="avsc"){P.avsc=d("v");render();return}
  switch(a){
  case"go":go(d("s"),d("s")==="cine"?{replay:1}:undefined);break;
@@ -2929,21 +2967,26 @@ document.addEventListener("click",function(e){
  case"closeov":{CF=null;var cc0=CFC;CFC=null;closeOv();if(cc0)cc0();break}
  case"cfok":{var f0=CF;CF=null;CFC=null;ov.classList.remove("on");if(f0)f0();break}
  case"chstart":{var ci=+d("i"),cc=S.chests[ci];if(!cc)break;if(S.chests.some(function(x){return x&&x.s==="u"&&Date.now()<x.at}))return toast("Un booster se débloque déjà. Un seul à la fois.");cc.s="u";cc.at=Date.now()+CHEST[cc.t].sec*1000;save();vib(15);sfx("unlock");render();break}
- case"chnow":{var cj=+d("i"),cd=S.chests[cj];if(!cd)break;var cost=chCost((cd.at-Date.now())/1000);if(S.bogas<cost)return toast("Pas assez de Wori.");cfm("Ouvrir maintenant ?","Ça te coûtera "+cost+" Wori.","Ouvrir",function(){if(S.bogas<cost)return toast("Pas assez de Wori.");wwhy("Booster accéléré");S.bogas-=cost;save();openChest(cj)});break}
+ case"chnow":{var cj=+d("i"),cd=S.chests[cj];if(!cd)break;var cost=chCost((cd.at-Date.now())/1000);if(S.bogas<cost)return toast("Pas assez de Wori.");cfm("Ouvrir maintenant ?","Ça te coûtera "+cost+" Wori.","Ouvrir",function(){if(S.bogas<cost)return toast("Pas assez de Wori.");woriSpend(cost,"Booster accéléré",function(){openChest(cj)})});break}
  case"chopen":{var ck=+d("i"),ce=S.chests[ck];if(ce&&chState(ce)==="r")openChest(ck);break}
  case"roadclaim":{var rt=+d("t"),rn=ROAD.filter(function(x){return x.t===rt})[0];if(!rn||S.road[rt]||S.cp<rt)break;
   if(rn.c){if(!giveChest(rn.c))return toast("Tes slots de boosters sont pleins.")}else if(rn.b){wwhy("Route des trophées");S.bogas+=rn.b}else if(rn.i&&S.owned.indexOf(rn.i)<0)S.owned.push(rn.i);
   S.road[rt]=1;save();render();showRoad(rn);break}
  case"dailyi":toast("Défi du jour : termine 2 quiz ("+Math.min(2,S.daily.games)+"/2), récompense 15 Wori");break;
  case"claimd":resetDaily();if(S.daily.games>=2&&!S.daily.claimed){S.daily.claimed=true;wwhy("Défi du jour");S.bogas+=15;save();toast("+15 Wori");render()}break;
- case"hyapply":{var he=hyCfg(),ho=hyMe(he);if(!hyOpen(he))return toast("Candidatures fermées.");if(ho.wp>0)return toast("Tu as déjà candidaté.");if(S.bogas<he.cost)return toast("Pas assez de Wori.");cfm("Tenter sa chance ?","Candidature à "+he.cost+" Wori. Remboursée en totalité si tu n'es pas retenu. Ne garantit pas une place.","Confirmer",function(){var e2=hyCfg(),o2=hyMe(e2);if(!hyOpen(e2)||o2.wp>0||S.bogas<e2.cost)return;wwhy("Candidature tournoi (Wori)");S.bogas-=e2.cost;o2.wp=e2.cost;o2.wt=Date.now();o2.rf=0;save();toast("Candidature enregistrée");notif("Candidature au tournoi : "+e2.cost+" Wori.","rew");render()});break}
- case"hycancel":{var hc=hyCfg(),hco=hyMe(hc);if(hc.lot||hco.wp<=0)break;wwhy("Annulation candidature tournoi");S.bogas+=hco.wp;hco.wp=0;save();toast("Candidature annulée, Wori remboursés");render();break}
+ case"hyapply":{var he=hyCfg(),ho=hyMe(he);if(!hyOpen(he))return toast("Candidatures fermées.");if(ho.wp>0)return toast("Tu as déjà candidaté.");if(S.bogas<he.cost)return toast("Pas assez de Wori.");cfm("Tenter sa chance ?","Candidature à "+he.cost+" Wori. Remboursée en totalité si tu n'es pas retenu. Ne garantit pas une place.","Confirmer",function(){var e2=hyCfg(),o2=hyMe(e2);if(!hyOpen(e2)||o2.wp>0||S.bogas<e2.cost)return;var fin=function(){o2.wp=e2.cost;o2.wt=Date.now();o2.rf=0;save();toast("Candidature enregistrée");notif("Candidature au tournoi : "+e2.cost+" Wori.","rew");render()};
+  if(!WSRV){wwhy("Candidature tournoi (Wori)");S.bogas-=e2.cost;return fin()}
+  rpc("hy_apply",{p_ed:e2.ed||1,p_name:CUR,p_cost:e2.cost}).then(function(r){if(!r||!r.ok){if(r&&typeof r.bal==="number")wSet(r.bal);return toast("Candidature refusée : "+((r&&r.err)||"erreur serveur")+".")}WSKIP=1;wwhy("Candidature tournoi (Wori)");S.bogas=r.bal;fin()}).catch(function(){toast("Connexion au serveur impossible : candidature non envoyée.")})});break}
+ case"hycancel":{var hc=hyCfg(),hco=hyMe(hc);if(hc.lot||hco.wp<=0)break;if(!WSRV){wwhy("Annulation candidature tournoi");S.bogas+=hco.wp;hco.wp=0;save();toast("Candidature annulée, Wori remboursés");render();break}
+  rpc("hy_cancel",{p_ed:hc.ed||1,p_name:CUR}).then(function(r){if(!r||!r.ok)return toast("Annulation refusée : "+((r&&r.err)||"erreur serveur")+".");WSKIP=1;wwhy("Annulation candidature tournoi");S.bogas=r.bal;hco.wp=0;save();toast("Candidature annulée, Wori remboursés");render()}).catch(function(){toast("Connexion au serveur impossible.")});break}
  case"hysave":{if(!isAdm())break;var hs=hyCfg();function hn(i,mn,mx,df){var v=parseInt((document.getElementById(i)||{}).value,10);return isNaN(v)?df:Math.max(mn,Math.min(mx,v))}function hdt(i){var v=(document.getElementById(i)||{}).value;return v?new Date(v).getTime():null}
   if(hs.st==="draft"||hs.st==="reg"){hs.total=hn("hy_total",2,64,hs.total);hs.merit=hn("hy_merit",0,hs.total,hs.merit);if(hs.merit>hs.total)hs.merit=hs.total;hs.cost=hn("hy_cost",0,100000,hs.cost);hs.minG=hn("hy_minG",0,50,hs.minG)}
   hs.rs=hdt("hy_rs");hs.re=hdt("hy_re");hs.start=hdt("hy_start");for(var hi=0;hi<3;hi++){var rv=((document.getElementById("hy_rw"+hi)||{}).value||"").trim();if(rv)hs.rw[hi]=rv}
   hyLog(hs,"Configuration enregistrée");hySave(hs);toast("Configuration enregistrée");render();break}
  case"hyst":{if(!isAdm())break;var h2=hyCfg();if(d("v")==="reg"){if(h2.st!=="draft"&&h2.st!=="reg")return toast("Déjà lancé.");h2.st="reg";evPush(h2,"Les qualifications du tournoi sont ouvertes. Joue des duels classés.");hyLog(h2,"Qualifications ouvertes")}hySave(h2);render();break}
- case"hydraw":{if(!isAdm())break;var h3=hyCfg();if(h3.st!=="reg")return toast("Ouvre d'abord les qualifications.");cfm("Clôturer et tirer au sort ?","Les qualifications sont closes, les 8 places Wori sont tirées, les non-retenus remboursés. Action définitive.","Tirer au sort",function(){var h4=hyCfg();if(h4.st!=="reg")return;var lt=hyDraw(h4);h4.st="lot";evPush(h4,"Tirage effectué : "+lt.parts.length+" qualifiés. Vérifie ton statut dans le tournoi.");hyLog(h4,"Clôture et tirage (graine "+lt.seed+", "+lt.apps+" candidats)");hySave(h4);hyResolve();render()});break}
+ case"hydraw":{if(!isAdm())break;var h3=hyCfg();if(h3.st!=="reg")return toast("Ouvre d'abord les qualifications.");cfm("Clôturer et tirer au sort ?","Les qualifications sont closes, les 8 places Wori sont tirées, les non-retenus remboursés. Action définitive.","Tirer au sort",function(){var h4=hyCfg();if(h4.st!=="reg")return;
+  if(WSRV&&!P._srvd){var mer4=hyRank(h4,hyEps(h4)).slice(0,h4.merit).map(function(x){return x.n});rpc("hy_draw",{p_ed:h4.ed||1,p_slots:h4.wori,p_by:CUR,p_excl:mer4}).then(function(r){if(!r||!r.ok)return toast("Tirage refusé : "+((r&&r.err)||"erreur serveur")+".");P._srvd=r;var b5=document.querySelector('[data-a="hydraw"]');if(b5)b5.click()}).catch(function(){toast("Connexion au serveur impossible : tirage non effectué.")});return}
+  var lt=hyDraw(h4,null,P._srvd||null);P._srvd=null;h4.st="lot";evPush(h4,"Tirage effectué : "+lt.parts.length+" qualifiés. Vérifie ton statut dans le tournoi.");hyLog(h4,"Clôture et tirage "+(lt.srv?"serveur ":"")+"(graine "+lt.seed+", "+lt.apps+" candidats)");hySave(h4);hyResolve();render()});break}
  case"hygo":{if(!isAdm())break;var h5=hyCfg();if(h5.st!=="lot")return toast("Fais d'abord le tirage.");if((h5.parts||[]).length<2)return toast("Il faut au moins 2 qualifiés.");hyGen(h5);h5.st="live";evPush(h5,"Le tableau est publié. Bonne chance !");hyLog(h5,"Tableau généré ("+h5.parts.length+" joueurs)");hySave(h5);render();break}
  case"hywin":{if(!isAdm())break;var h6=hyCfg();if(hyWin(h6,+d("r"),+d("j"),d("s"))){hyLog(h6,"Résultat saisi tour "+(+d("r")+1)+" match "+(+d("j")+1)+" : "+d("s"));hySave(h6);if(h6.win)toast("Finale jouée : valide les résultats.")}render();break}
  case"hysmw":{if(!isAdm())break;var h7=hyCfg();if(h7.sm&&hyScore(h7.sm,d("s"))){hyLog(h7,"Petite finale : "+d("s"));hySave(h7)}render();break}
@@ -2970,7 +3013,7 @@ document.addEventListener("click",function(e){
  case"evrs":{var ev6=evCfg(d("id"));ev6.rws=d("v");evRemoteSave(ev6.id);render();break}
  case"evrm":{var ev7=evCfg(d("id")),enm=d("n");var eq2=(EP[ev7.id]||[]).filter(function(z){return z.n===enm})[0];ev7.out=(ev7.out||[]).concat([enm]);evRemoteSave(ev7.id);if(eq2)eq2.reg=false;if(enm===CUR){S.evt=S.evt||{};if(S.evt[ev7.id])S.evt[ev7.id].reg=false;save()}toast(enm+" retiré (visible après sa prochaine synchro)");render();break}
  case"skd":go("skd",{id:d("id")});break;
- case"buy":{var it=ITEMS.filter(function(x){return x.id===d("id")})[0];if(it.t){toast(hasSkin(it.id)?"Débloqué ! Équipe-le dans Skin.":"Se débloque à "+it.t+" trophées en partie classée.");break}if(S.owned.indexOf(it.id)>=0){toast("Déjà possédé. Équipe-le dans l'inventaire.");break}if(S.bogas<it.p){toast("Pas assez de Wori.");break}cfm("Acheter ?",esc(it.n)+" pour "+it.p+" Wori.","Acheter",function(){if(S.bogas<it.p||S.owned.indexOf(it.id)>=0)return;wwhy("Achat : "+it.n);S.bogas-=it.p;S.owned.push(it.id);save();sfx("item");toast(it.n+" acheté");wBuyFx();render()});break}
+ case"buy":{var it=ITEMS.filter(function(x){return x.id===d("id")})[0];if(it.t){toast(hasSkin(it.id)?"Débloqué ! Équipe-le dans Skin.":"Se débloque à "+it.t+" trophées en partie classée.");break}if(S.owned.indexOf(it.id)>=0){toast("Déjà possédé. Équipe-le dans l'inventaire.");break}if(S.bogas<it.p){toast("Pas assez de Wori.");break}cfm("Acheter ?",esc(it.n)+" pour "+it.p+" Wori.","Acheter",function(){if(S.bogas<it.p||S.owned.indexOf(it.id)>=0)return;woriSpend(it.p,"Achat : "+it.n,function(){S.owned.push(it.id);save();sfx("item");toast(it.n+" acheté");wBuyFx();render()})});break}
  case"more":{P.op=P.op||{};var mk0=d("k"),g0=document.querySelector('.grid.clp[data-k="'+mk0+'"]');P.op[mk0]=!P.op[mk0];if(!g0){render();break}g0.classList.toggle("open",!!P.op[mk0]);clpFit();if(!P.op[mk0]&&g0.getBoundingClientRect().top<70)g0.scrollIntoView({block:"center"});break}
  case"equip":{var c=d("c"),id=d("id");if(c==="skin"&&!hasSkin(id)){var ii=itemOf(id);toast(ii&&ii.t?"Atteins "+ii.t+" trophées en classé pour le débloquer.":"Achète-le dans la Boutique ("+(ii?ii.p:"")+" Wori).");break}S.eq[c]=id==="none"?null:id;if(c==="skin"&&id==="none")S.eq.skin="cream";save();if(c==="skin"){window._skPop=id;try{confetti(18);sfx("xp");vib([20,30])}catch(e){}}render();break}
  case"ad":adModal();break;
@@ -3003,7 +3046,9 @@ function adModal(){var n=3;ov.innerHTML='<div class="box"><div class="tag red">P
 /* interstitiel (solo uniquement, fréquence limitée) */
 function interstitial(){var n=3;ov.innerHTML='<div class="box"><div class="tag">PUBLICITÉ SIMULÉE</div><div class="panel" style="margin:14px 0;padding:34px 14px"><div class="disp h2">Interstitiel</div><div class="mut" style="margin-top:8px">Jamais pendant un duel ou un tournoi. Fréquence limitée.</div></div><div id="adb"><button class="btn sec" disabled><span>Fermer dans '+n+"</span></button></div></div>";ov.classList.add("on");
  var iv=setInterval(function(){n--;var b=document.getElementById("adb");if(!b){clearInterval(iv);return}if(n<=0){clearInterval(iv);b.innerHTML=btn("Fermer",'data-a="closeov"',"sec")}else b.innerHTML='<button class="btn sec" disabled><span>Fermer dans '+n+"</span></button>"},1000)}
-R.wh=function(){return top("Historique des Wori")+'<div class="scr stack"><div class="panel cen"><div style="display:flex;justify-content:center">'+wprem(110)+'</div><div class="disp h2" style="margin-top:6px">'+S.bogas+' Wori</div><div class="mut">Ton solde actuel</div></div>'+sh("Gains et dépenses")+'<div class="panel flat">'+wHist()+"</div></div>"};
+R.wh=function(){if(WSRV&&!P._wg){P._wg=1;rpc("wori_get",{p_name:CUR}).then(function(r){if(r&&typeof r.bal==="number"){wSet(r.bal);P.wsx=r.tx||[];if(scr==="wh")render()}}).catch(function(){})}
+ var srv=P.wsx?sh("Grand livre vérifié par le serveur")+'<div class="panel flat">'+(P.wsx.length?P.wsx.map(function(x){return'<div class="lb"><div style="flex:1;min-width:0">'+esc(x.reason)+'<div class="mut" style="font-size:12px">'+new Date(x.at).toLocaleString("fr-FR")+'</div></div><b style="color:'+(x.delta>0?"#1f9d4b":"#d63a3a")+'">'+(x.delta>0?"+":"")+x.delta+'</b><span class="mut" style="margin-left:8px">'+x.bal+" W</span></div>"}).join(""):'<div class="mut">Aucune opération enregistrée pour l\'instant.</div>')+"</div>":"";
+ return top("Historique des Wori")+'<div class="scr stack"><div class="panel cen"><div style="display:flex;justify-content:center">'+wprem(110)+'</div><div class="disp h2" style="margin-top:6px">'+S.bogas+' Wori</div><div class="mut">Ton solde actuel'+(WSRV?(WOK===false?" · serveur injoignable, synchro dès le retour du réseau":" · vérifié par le serveur"):" · mode hors ligne (prototype)")+'</div></div>'+srv+sh("Gains et dépenses (cet appareil)")+'<div class="panel flat">'+wHist()+"</div></div>"};
 window.addEventListener("beforeunload",save);
 (function(){var _r=render;render=function(){_r.apply(this,arguments);wFx()}})();
 window.WG={get ONL(){return ONL},get MM(){return MM},MUS:typeof MUS!=="undefined"?MUS:null,get S(){return S},get Z(){return Z},get scr(){return scr},T:T,CFG:CFG,QS:QS,go:function(s,p){go(s,p)},lobbyLate:function(){if(LIVE){LIVE.late=1;render()}},gradeIdx:function(){return gradeIdx()},pickQ:pickQ,buildQ:buildQ,startGame:startGame,save:save,ARENAS:ARENAS,ROAD:ROAD,CHEST:CHEST,arenaOf:arenaOf,routeAdd:routeAdd,mreact:mreact,frAct:frAct,frLoad:frLoad,FR:function(){return FR},WCFG:WCFG,giveChest:giveChest,openChest:openChest,P:function(){return P},btFx:btFx,btBan:btBan,HY:{cfg:hyCfg,rank:hyRank,draw:hyDraw,gen:hyGen,win:hyWin,score:hyScore,done:hyDone,third:hyThird,resolve:hyResolve,me:hyMe,qual:hyQual,eps:hyEps,nw:hyNew},get EP(){return EP},get EV(){return EV},podList:podList,SVQ:SVQ};

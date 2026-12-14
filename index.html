@@ -1295,7 +1295,7 @@ window.WHOGA_DATA={"mangas":[{"id":"op","name":"One Piece","k":"海"},{"id":"na"
 'use strict';
 var DATA=window.WHOGA_DATA;
 /* ---------- CONFIG : VALEURS PROVISOIRES, A VALIDER (dossier §Décisions) ---------- */
-var CFG={qPerGame:10,secPerQ:20,pts:{base:100,speed:50,streak:5},xp:{correct:10,finish:20,duelWin:30,perfect:20},xpr:{solo:{finish:50,bonusMax:25,cap:500},duel:{win:30,lose:10,cap:300},bot:{win:15,lose:5,cap:100}},bogas:{perTwo:1,perfect:10,ad:15,tutorial:20,levelUp:20},cp:{win:25,lose:-15},interstitialEvery:3,xpNeed:function(l){return 100+40*l}};
+var CFG={qPerGame:10,secPerQ:20,pts:{base:100,speed:50,streak:5},xp:{correct:10,finish:20,duelWin:30,perfect:20},xpr:{solo:{finish:50,bonusMax:25,cap:500},duel:{win:30,lose:10,cap:300},bot:{win:15,lose:5,cap:100}},bogas:{perTwo:1,perfect:10,ad:15,tutorial:20,levelUp:20},cp:{win:25,lose:-15,bot:.25},interstitialEvery:3,xpNeed:function(l){return 100+40*l}};
 var RANKS=[{n:"Otaku Novice",l:1},{n:"Otaku",l:5},{n:"Otaku Confirmé",l:10},{n:"Otaku Expert",l:18},{n:"Otaku Master",l:28},{n:"Otaku Suprême",l:40}];
 var SKINS={cream:{n:"Crème",b:"#f4ecdc",s:"#e1d3b8",p:0},dawn:{n:"Aube",b:"#ffd9c2",s:"#f0b896",p:0},mint:{n:"Menthe",b:"#c4ecdc",s:"#9fd3bf",p:0},night:{n:"Nuit",b:"#4a4f94",s:"#363a75",p:300},gold:{n:"Or",b:"#f2c14e",s:"#d39a1f",p:1200}};
 var ITEMS=[
@@ -1705,16 +1705,17 @@ function onlPoll(){if(!remoteOn()||ONL.busy||Date.now()-ONL.at<45000)return;ONL.
 function onlPill(){return remoteOn()&&ONL.n?'<div class="onl"><i class="pdot on"></i><b>'+ONL.n+"</b> en ligne</div>":""}
 function mmStop(){if(MM.t){clearInterval(MM.t);MM.t=null}MM.on=0}
 R.mmk=function(){var si=slotInfo();
+ if(P.ask)return top("Duel classé")+'<div class="scr cen mmk"><div class="panel cen" style="max-width:380px;width:100%"><div class="float">'+me("idle",110)+'</div><div class="disp h2">Aucun joueur disponible</div><div class="mut" style="margin:6px 0 12px">Tu peux affronter une IA : elle rapporte 25 % des trophées d\'un vrai duel (XP plafonnée), clairement indiquée.</div><div class="stack">'+btn("Jouer contre l\'IA",'data-a="mmbot"')+btn("Toujours accepter l\'IA",'data-a="mmbot" data-al="1"',"gold")+btn("Annuler",'data-a="mmcancel"',"sec")+"</div></div></div>";
  if(!MM.t){MM.t0=Date.now();var fast=P.fast;
   MM.t=setInterval(function(){if(scr!=="mmk"){mmStop();return}var e=Date.now()-MM.t0,k=0;MMS.forEach(function(x,i){if(e>=x[0])k=i});
    var el=document.getElementById("mmt"),eb=document.getElementById("mmb"),ec=document.getElementById("mmc");
    if(el)el.textContent=MMS[k][1];if(eb)eb.textContent=MMS[k][2];if(ec)ec.textContent=Math.floor(e/1000)+" s";
    var fl=document.querySelectorAll(".mmr i");for(var j=0;j<fl.length;j++)fl[j].className=j<=k?"on":"";
-   if(e>=MMS[3][0]||fast){clearInterval(MM.t);MM.t=null;MM.on=0;if(scr==="mmk")go("match",{},true)}},fast?5:250)}
+   if(e>=MMS[3][0]||fast){clearInterval(MM.t);MM.t=null;if(scr==="mmk"){if(S.botOk||fast){MM.on=0;go("match",{},true)}else{P.ask=1;render()}}}},fast?5:250)}
  return top("Duel classé")+'<div class="scr cen mmk"><div class="panel cen" style="max-width:380px;width:100%"><div class="mmw"><i></i><i></i><i></i><div class="float">'+me("idle",130)+'</div></div><div class="disp h2" id="mmt">'+MMS[0][1]+'</div><div class="mmr">'+MMS.map(function(x,i){return"<i"+(i===0?' class="on"':"")+"></i>"}).join("")+'</div><div class="row" style="justify-content:center;gap:8px"><span class="tag" id="mmb">'+MMS[0][2]+'</span><span class="tag" id="mmc">0 s</span></div>'+
  (remoteOn()&&ONL.n?'<div class="mut" style="margin-top:6px">'+ONL.n+" joueur"+(ONL.n>1?"s":"")+" en ligne</div>":"")+
  (si.live?'<div class="tag red" style="margin-top:6px">Créneau communautaire en cours</div>':'<div class="mut" style="margin-top:6px">Prochain créneau communautaire : '+p2(si.next.h)+"h"+p2(si.next.m)+"</div>")+
- '<div class="note" style="margin-top:12px;max-width:340px">Si personne n\'est disponible, tu affrontes une IA clairement indiquée. Ces duels ne comptent pas dans le classement.</div>'+btn("Annuler",'data-a="mmcancel"',"sec")+"</div></div>"};
+ '<div class="note" style="margin-top:12px;max-width:340px">Si personne n\'est disponible, tu affrontes une IA clairement indiquée. Une IA rapporte 25 % des trophées.</div>'+btn("Annuler",'data-a="mmcancel"',"sec")+"</div></div>"};
 
 /* ===== v76 : Les Chroniques de WHOGA ===== */
 var EPS=[
@@ -1736,7 +1737,7 @@ R.chron=function(){return top("Les Chroniques de WHOGA")+'<div class="scr chr"><
 R.match=function(){setTimeout(function(){if(scr==="match"){go("quiz",{},false)}},P.fast?10:2900);
  if(Z.opp.cpx==null)Z.opp.cpx=Math.max(0,S.cp+Math.round(Math.random()*60-30));if(!Z.opp.sk){var ks=["night","mint","dawn","gold","cream","bunny","shark","panda","cat","fox","tiger","wolf","owl","dragon"].filter(function(k){return k!==S.eq.skin});Z.opp.sk=ks[Math.floor(Math.random()*ks.length)]}
  var ar=arenaOf(S.cp),oa=arenaOf(Z.opp.cpx);
- return'<div class="vsx"><div class="vsh me"><div class="vsm">'+me("happy",150)+'</div><div class="vsn"><b class="disp">'+esc(S.pseudo)+'</b><span>'+ic("cupf")+S.cp+' · '+esc(ar.n)+'</span></div></div><div class="vsmid"><b class="disp">VS</b></div><div class="vsh op"><div class="vsn"><b class="disp">'+esc(Z.opp.name)+'</b><span>'+ic("cupf")+Z.opp.cpx+' · '+esc(oa.n)+'</span></div><div class="vsm">'+mascot({skin:Z.opp.sk,size:150,mood:"idle"})+'</div></div><div class="vsgo disp">C\'EST PARTI !</div><div class="vsnote">'+(Z.opp.bot?"Adversaire IA : duel hors classement, XP plafonnée":"Adversaire simulé (prototype)")+'</div></div>'};
+ return'<div class="vsx"><div class="vsh me"><div class="vsm">'+me("happy",150)+'</div><div class="vsn"><b class="disp">'+esc(S.pseudo)+'</b><span>'+ic("cupf")+S.cp+' · '+esc(ar.n)+'</span></div></div><div class="vsmid"><b class="disp">VS</b></div><div class="vsh op"><div class="vsn"><b class="disp">'+esc(Z.opp.name)+'</b><span>'+ic("cupf")+Z.opp.cpx+' · '+esc(oa.n)+'</span></div><div class="vsm">'+mascot({skin:Z.opp.sk,size:150,mood:"idle"})+'</div></div><div class="vsgo disp">C\'EST PARTI !</div><div class="vsnote">'+(Z.opp.bot?"Adversaire IA : 25 % des trophées, XP plafonnée":"Adversaire simulé (prototype)")+'</div></div>'};
 function aqIdx(){return Z&&Z.arena!=null?Z.arena:arenaOf(S.cp).i}
 function aqStyle(){var a=ARENAS[aqIdx()]||ARENAS[0];return"--aq1:"+a.c1+";--aq2:"+a.c2}
 function aqPts(){var a=ARENAS[aqIdx()]||ARENAS[0],h="",k;if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return"";for(k=0;k<10;k++)h+='<i class="aqp" style="left:'+((k*37+9)%100)+'%;--d:-'+((k*7)%9)+'s;--t:'+(7+k%5)+'s;--s:'+(3+k%4)+'px;background:'+(k%2?a.c1:a.c2)+'"></i>';return'<div class="aqw" style="'+aqStyle()+'">'+h+'</div>'}
@@ -1863,7 +1864,7 @@ function finishGame(){
  S.st.games++;resetDaily();S.daily.games++;
  var bucket=(z.mode==="duel"||z.mode==="friend")?"duel":"solo",xp=bucket==="solo"?CFG.xpr.solo.finish+Math.round(CFG.xpr.solo.bonusMax*z.ok/n):0,bg=Math.floor(z.ok/2)*CFG.bogas.perTwo;
  if(z.ok===n){bg+=CFG.bogas.perfect}
- if(z.mode==="duel"){var win=z.score>z.oppScore;res.win=win;res.opp={name:z.opp.name,score:z.oppScore};if(z.opp.bot){res.bot=1;bucket="bot";S.st.bw=S.st.bw||0;S.st.bl=S.st.bl||0;if(win)S.st.bw++;else S.st.bl++}else{var cp0=S.cp;S.cp=Math.max(0,S.cp+(win?CFG.cp.win:CFG.cp.lose));res.cp=S.cp-cp0;res.cpFloor=!win&&res.cp===0;if(win){S.st.wins++}else S.st.losses++}}
+ if(z.mode==="duel"){var win=z.score>z.oppScore;res.win=win;res.opp={name:z.opp.name,score:z.oppScore};if(z.opp.bot){res.bot=1;bucket="bot";var cb0=S.cp,dd=Math.round((win?CFG.cp.win:CFG.cp.lose)*CFG.cp.bot);S.cp=Math.max(0,S.cp+dd);res.cp=S.cp-cb0;S.st.bw=S.st.bw||0;S.st.bl=S.st.bl||0;if(win)S.st.bw++;else S.st.bl++}else{var cp0=S.cp;S.cp=Math.max(0,S.cp+(win?CFG.cp.win:CFG.cp.lose));res.cp=S.cp-cp0;res.cpFloor=!win&&res.cp===0;if(win){S.st.wins++}else S.st.losses++}}
  else if(z.mode==="friend"){var os=z.cfg.oppScore;res.fr=z.cfg.role;if(z.cfg.role==="b"||(z.cfg.live&&os!=null)){res.opp={name:z.cfg.oppName,score:os};var fw=z.score>os?true:z.score<os?false:null;res.win=fw;if(fw===false)S.st.losses++;if(fw)S.st.wins++}else{res.wait=true;res.opp={name:z.cfg.oppName,score:null}}if(!z.cfg.live)frSend(z.cfg,z.score)}
  else if(z.tid){S.tour.score[z.tid]=z.score;var field=[];for(var i=0;i<63;i++)field.push(Math.round(600+Math.random()*700));var pos=1+field.filter(function(f){return f>z.score}).length;res.tpos=pos;res.tn=64}
  else{S.st.solo++;S.soloCount++}
@@ -1888,7 +1889,7 @@ R.result=function(){var r=P.res,title,mood;
  var ar=arenaOf(S.cp),arPre=arenaOf(pre.cp),nxA=ARENAS[ar.i+1];
  P._mood=mood;P._cheer=r.mode==="duel"?!!r.win:r.ok>=7||!!r.tid;
  var h='<div class="scr cen rs" style="padding-top:calc(8px + var(--sat));max-width:720px;margin:0 auto"><div class="arena resar" style="--a1:'+ar.c1+';--a2:'+ar.c2+'"><div class="w3h" id="w3h"></div>'+arenaScene()+'<div class="pose"><div class="resm '+(r.ok>=7?"float":"")+'">'+me(mood,150)+'</div></div></div><div class="stamp '+cls+'">'+title+'</div><div class="disp h2">'+r.ok+" / "+r.n+' · <span data-cu="'+r.score+'">'+r.score+'</span> pts</div>';
- if(r.bot)h+='<div class="note" style="margin:6px 0">Duel contre une IA : aucun trophée, XP plafonnée à '+CFG.xpr.bot.cap+" par jour, non compté au classement.</div>";if(r.opp)h+='<div class="mut">'+(r.opp.score==null?"Défi envoyé à "+esc(r.opp.name)+" : il jouera les mêmes questions":"Face à "+esc(r.opp.name)+" : "+r.opp.score+" pts")+"</div>";if(r.route!=null)h+='<div class="mut" style="margin-top:4px">La Grande Route : '+(r.route>0?"+"+r.route+" pts pour la communauté":"plafond du jour atteint (tu peux continuer à jouer)")+"</div>";
+ if(r.bot)h+='<div class="note" style="margin:6px 0">Duel contre une IA : 25 % des trophées, XP plafonnée à '+CFG.xpr.bot.cap+" par jour, non compté au classement.</div>";if(r.opp)h+='<div class="mut">'+(r.opp.score==null?"Défi envoyé à "+esc(r.opp.name)+" : il jouera les mêmes questions":"Face à "+esc(r.opp.name)+" : "+r.opp.score+" pts")+"</div>";if(r.route!=null)h+='<div class="mut" style="margin-top:4px">La Grande Route : '+(r.route>0?"+"+r.route+" pts pour la communauté":"plafond du jour atteint (tu peux continuer à jouer)")+"</div>";
  if(r.tpos)h+='<div class="panel wide">Qualification : '+r.tpos+"e sur "+r.tn+' (participants simulés)</div>';
  h+='<div class="panel wide"><div class="row sp"><b class="disp h2"><span id="rlv">Niveau '+pre.lv+'</span></b><b class="disp h2">+<span data-cu="'+r.xp+'">'+r.xp+'</span> XP</b></div>'+(r.capped?'<div class="mut">Plafond quotidien atteint'+(r.xp?' (gain partiel)':"")+"</div>":"")+'<div class="xpb big"><i id="rxp" style="width:'+preP+'%" data-to="'+(r.lvl?100:postP)+'" data-post="'+postP+'" '+(r.lvl?'data-up="1"':"")+'></i></div></div>';
  if(r.mode==="duel"){var tPre=arPct(pre.cp,arPre),tPost=arPct(S.cp,ar);
@@ -2142,7 +2143,7 @@ R.rankinfo=function(){var ar=arenaOf(S.cp),nx=ARENAS[ar.i+1],st=S.st,pc=st.ans?M
  '<div class="xpb"><i data-bar="cp" style="width:'+pr+'%"></i></div><div class="rkm">'+(nx?(nx.min-S.cp)+' trophées pour '+esc(nx.n):'Arène maximale atteinte')+'</div></div>'+
  '<div class="rkp"><div class="rkh">'+me("happy",44)+'<div><b class="disp">'+esc(S.pseudo)+'</b><small>Niv. '+S.level+' · '+esc(rk.n)+'</small></div></div>'+
  '<div class="rkg">'+t(st.games,"Parties")+t(st.wins,"Victoires")+t(st.losses,"Défaites")+t(wr,"Victoires %")+t(pc,"Bonnes rép.")+t("x"+st.best,"Meilleur combo")+'</div></div>'+
- '<div class="rkm" style="text-align:center">Victoire +'+CFG.cp.win+' · Défaite '+CFG.cp.lose+' trophées</div>'+'<div class="note" style="margin:8px 0">Si aucun joueur n\'est disponible, une IA clairement indiquée t\'affronte : pas de trophées, XP plafonnée.</div>'+slotPanel()+
+ '<div class="rkm" style="text-align:center">Victoire +'+CFG.cp.win+' · Défaite '+CFG.cp.lose+' trophées</div>'+'<div class="note" style="margin:8px 0">Si aucun joueur n\'est disponible, une IA clairement indiquée t\'affronte : 25 % des trophées, XP plafonnée.</div>'+slotPanel()+
  btn("LANCER LE DUEL",'data-a="rankgo"',"big")+'</div>'};
 /* ---- Tournois : état réel (aucun inventé) + aperçu de démo identifié ---- */
 R.tour=function(){var tn=WCFG.tours,h='';if(!P._l){P._l=1;evLoad(function(){if(scr==="tour")render()})}
@@ -2596,6 +2597,7 @@ document.addEventListener("click",function(e){
  case"tutoskip":S.tuto=true;save();go("home",{},false);break;
  case"tutoans":{var t=P.tq,ok=t.ch[+d("i")]===t.q.a;S.tuto=true;if(ok){wwhy("Tutoriel");S.bogas+=CFG.bogas.tutorial;addXp(20);toast("Bravo ! +"+CFG.bogas.tutorial+" Wori")}else toast("Pas grave, tu verras plus loin.");save();go("home",{},false);break}
  case"rankplay":{go("rankinfo");break}
+ case"mmbot":{if(d("al"))S.botOk=1;save();MM.on=0;go("match",{},true);break}
  case"mmcancel":{mmStop();Z=null;go("rankinfo");break}
  case"rankgo":{P.tid=null;startGame("duel","mix");break}
  case"sel":{var sl=(P.sel||[]).slice(),k=sl.indexOf(d("id"));if(k>=0)sl.splice(k,1);else sl.push(d("id"));P.sel=sl;render();break}

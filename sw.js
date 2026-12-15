@@ -1,4 +1,4 @@
-const V='whoga-v92';
+const V='whoga-v93';
 const CORE=['./','./index.html','./manifest.webmanifest','./world3d.js','./avatar3d.js','./av/base.glb','./icon-192.png','./icon-512.png'];
 /* modeles 3D et moteurs : cache d'abord (lourds, versionnes par V), le reste : reseau d'abord */
 const HEAVY=/\/(av\/[^/]+\.glb|avatar3d\.js|world3d\.js)(\?|$)/;

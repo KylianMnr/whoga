@@ -4249,7 +4249,7 @@ function MKell(par,o){var sg=o.sg||12,rx=o.rx,ry=o.ry==null?rx:o.ry,rz=o.rz==nul
 function MKbuild(){var cfg=MKcfg,f=cfg.f,eq=cfg.eq||{},i,k;
  if(MKroot)MKg.remove(MKroot);
  if(!MKmat){MKmat=new un({vertexColors:!0,side:2,fog:!1});MKout=new un({color:1708070,side:1,fog:!1})}
- var R=new Vt;R.position.y=-.03;MKroot=R;MKg.add(R);
+ var R=new Vt;R.position.y=-.03;if(window.WG_AVON)R.visible=false;MKroot=R;MKg.add(R);
  var fur=MKcol([136,66,32],f),dk=MKcol([96,46,24],f),tan=MKcol([242,190,140],f),tn2=MKcol([228,166,114],f),straw=MKcol([221,176,94],f),red=MKcol([206,48,34],f),wh=[.98,.98,.98],ink=[.1,.08,.15];
  var B=new Vt;R.add(B);MKB=B;
  var T=new Vt;T.position.set(0,.2,-.2);R.add(T);MKTl=T;

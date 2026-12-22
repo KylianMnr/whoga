@@ -1,5 +1,5 @@
-const V='whoga-v121';
-const CORE=['./','./index.html','./manifest.webmanifest','./world3d.js','./avatar3d.js','./av/base.glb','./icon-192.png','./icon-512.png'];
+const V='whoga-v123';
+const CORE=['./','./index.html','./manifest.webmanifest','./world3d.js','./avatar3d.js','./av/base.glb','./icon-192.png','./icon-512.png','./carte_royaumes.jpg?v=123'];
 /* modeles 3D et moteurs : cache d'abord (lourds, versionnes par V), le reste : reseau d'abord */
 const HEAVY=/\/(av\/[^/]+\.glb|avatar3d\.js|world3d\.js)(\?|$)/;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
